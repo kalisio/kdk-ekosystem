@@ -2,7 +2,6 @@
   "name": "@kalisio/kdk-core-api",
   "description": "Kalisio Development Kit Core API Package",
   "version": "0.2.0",
-  "packageManager": "pnpm@10.34.5",
   "type": "module",
   "exports": {
     ".": "./src/index.js"
@@ -39,17 +38,6 @@
     "@aws-sdk/s3-request-presigner": "catalog:",
     "@casl/ability": "catalog:",
     "@casl/mongoose": "catalog:",
-    "@feathersjs/authentication": "catalog:",
-    "@feathersjs/authentication-local": "catalog:",
-    "@feathersjs/authentication-oauth": "catalog:",
-    "@feathersjs/configuration": "catalog:",
-    "@feathersjs/commons": "catalog:",
-    "@feathersjs/errors": "catalog:",
-    "@feathersjs/express": "catalog:",
-    "@feathersjs/feathers": "catalog:",
-    "@feathersjs/mongodb": "catalog:",
-    "@feathersjs/schema": "catalog:",
-    "@feathersjs/socketio": "catalog:",
     "@kalisio/common-core": "catalog:",
     "@kalisio/feathers-import-export": "catalog:",
     "@kalisio/feathers-s3": "catalog:",
@@ -77,16 +65,27 @@
     "password-validator": "catalog:",
     "qs": "catalog:",
     "sift": "catalog:",
-    "typescript": "catalog:",
     "winston": "catalog:",
     "winston-daily-rotate-file": "catalog:"
   },
   "devDependencies": {
     "@feathersjs/memory": "catalog:",
-    "@kalisio/feathers-webpush": "catalog:",
     "config": "catalog:",
     "googleapis": "^21.3.0",
     "superagent": "catalog:"
+  },
+  "peerDependencies": {
+    "@feathersjs/authentication": "catalog:",
+    "@feathersjs/authentication-local": "catalog:",
+    "@feathersjs/authentication-oauth": "catalog:",
+    "@feathersjs/configuration": "catalog:",
+    "@feathersjs/commons": "catalog:",
+    "@feathersjs/errors": "catalog:",
+    "@feathersjs/express": "catalog:",
+    "@feathersjs/feathers": "catalog:",
+    "@feathersjs/mongodb": "catalog:",
+    "@feathersjs/schema": "catalog:",
+    "@feathersjs/socketio": "catalog:"
   },
   "engines": {
     "node": ">=24"

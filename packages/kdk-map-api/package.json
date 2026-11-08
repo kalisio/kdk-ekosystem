@@ -2,7 +2,6 @@
   "name": "@kalisio/kdk-map-api",
   "description": "Kalisio Development Kit Map API Package",
   "version": "0.2.0",
-  "packageManager": "pnpm@10.34.5",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -39,9 +38,6 @@
     "@kalisio/kdk-core-api": "workspace:^",
     "@kalisio/kdk-map-common": "workspace:^",
     "@kalisio/kdk-core-common": "workspace:^",
-    "@feathersjs/errors": "catalog:",
-    "@feathersjs/feathers": "catalog:",
-    "@feathersjs/memory": "catalog:",
     "@turf/bbox": "catalog:",
     "@turf/intersect": "catalog:",
     "debug": "catalog:",
@@ -52,21 +48,25 @@
     "minimatch": "^10.0.0",
     "moment": "catalog:",
     "sift": "catalog:",
-    "superagent": "catalog:",
-    "typescript": "catalog:"
+    "superagent": "catalog:"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "catalog:",
+    "@weacast/core": "catalog:",
     "cross-env": "catalog:",
+    "is-docker": "catalog:",
     "nock": "catalog:",
     "standard": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:",
-    "@weacast/core": "catalog:",
-    "is-docker": "catalog:"
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@feathersjs/errors": "catalog:",
+    "@feathersjs/feathers": "catalog:",
+    "@feathersjs/memory": "catalog:"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "publishConfig": {
     "access": "public"

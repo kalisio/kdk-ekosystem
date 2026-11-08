@@ -21,6 +21,7 @@
   },
   "scripts": {
     "build": "vite build",
+    "postbuild": "publint",
     "lint": "standard --fix",
     "test": "vitest run --coverage"
   },
@@ -52,11 +53,10 @@
     "lodash": "catalog:",
     "moment": "catalog:",
     "pmtiles": "catalog:",
-    "typescript": "catalog:",
     "xml2js": "catalog:"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "publishConfig": {
     "access": "public",

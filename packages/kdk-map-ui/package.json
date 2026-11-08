@@ -48,7 +48,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "git+https": "git://github.com/kalisio/kdk-ekosystem.git",
+    "url": "git+https://github.com/kalisio/kdk-ekosystem.git",
     "directory": "packages/kdk-map-ui"
   },
   "bugs": {

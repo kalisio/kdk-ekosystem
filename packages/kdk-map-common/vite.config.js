@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { dirname } from 'node:path'
 import { defineConfig, mergeConfig } from 'vite'
-import { baseConfig } from '../../vite.base-config'
+import { baseConfig } from '../../vite.base-config.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -11,9 +11,7 @@ export default mergeConfig(baseConfig, defineConfig({
     lib: {
       entry: {
         index: 'src/index.js'
-      },
-      formats: ['es', 'cjs'],
-      fileName: (format, name) => format === 'es' ? `${name}.mjs` : `${name}.cjs`
+      }
     }
   }
 }))

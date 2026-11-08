@@ -1,36 +1,45 @@
 import { readFileSync } from 'node:fs'
 import { builtinModules } from 'node:module'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { defineConfig } from 'vite'
 
-// The build must run from a package directory (as pnpm scripts do), not from the workspace root
-const workspaceRoot = dirname(fileURLToPath(import.meta.url))
-if (process.cwd() === workspaceRoot) {
-  throw new Error('vite build must be run from a package directory, not from the workspace root')
+const escape = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+function externalizeDependencies () {
+  return {
+    name: 'externalize-dependencies',
+    config (config) {
+      const root = config.root ?? process.cwd()
+      const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'))
+      const dependencies = [
+        ...Object.keys(packageJson.dependencies ?? {}),
+        ...Object.keys(packageJson.peerDependencies ?? {})
+      ]
+      return {
+        build: {
+          rolldownOptions: {
+            external: [
+              ...builtinModules,
+              /^node:/,
+              ...dependencies.map(name => new RegExp(`^${escape(name)}(/.*)?$`))
+            ]
+          }
+        }
+      }
+    }
+  }
 }
 
-const packageJson = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf-8'))
-const escape = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const dependencies = [
-  ...Object.keys(packageJson.dependencies ?? {}),
-  ...Object.keys(packageJson.peerDependencies ?? {})
-]
-
 export const baseConfig = defineConfig({
+  plugins: [externalizeDependencies()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
     sourcemap: true,
     minify: true,
-    rollupOptions: {
-      // Node built-ins and package dependencies, including their subpaths
-      // (e.g. @kalisio/common-core/predicates), are never bundled
-      external: [
-        ...builtinModules,
-        ...builtinModules.map(m => `node:${m}`),
-        ...dependencies.map(name => new RegExp(`^${escape(name)}(/.*)?$`))
-      ]
+    lib: {
+      formats: ['es', 'cjs'],
+      fileName: (format, name) => format === 'es' ? `${name}.mjs` : `${name}.cjs`
     }
   }
 })

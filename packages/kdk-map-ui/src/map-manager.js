@@ -1,49 +1,54 @@
-import { is } from '@kalisio/common-core/predicates'
-import { object } from '@kalisio/common-core/utilities'
 import { Store } from '@kalisio/kdk-core-ui'
-import { KMap } from './map.js'
+import { Map as KMap } from './map.js'
 
-const MAPS_PATH = 'maps'
+export class MapManager {
+  constructor () {
+    this.maps = new Map()
+  }
 
-// Runtime registry, deliberately kept out of the Store: it holds instances, not declarative data
-const maps = new Map()
+  createMap (id, state = {}) {
+    if (this.hasMap(id)) {
+      throw new Error(`Map already exists: ${id}`)
+    }
 
-export const MapManager = {
-  // Declares the map in the Store and registers its runtime instance. The engine type is only
-  // resolved by map.mount(container), so it can be registered after the map is created.
-  createMap (config) {
-    const { id, engine } = config ?? {}
-    if (!is.nonEmptyString(id)) throw new Error('Map configuration requires a non-empty string id')
-    if (!is.nonEmptyString(engine)) throw new Error(`Map '${id}' configuration requires an engine type`)
-    const path = [MAPS_PATH, id]
-    if (maps.has(id) || Store.has(path)) throw new Error(`Map '${id}' already exists`)
-    // Instance first: if its construction fails, nothing has been written to the Store
-    const map = new KMap(id, { path })
-    // Detaches the stored state from the caller's object
-    Store.set(path, object.clone(config))
-    maps.set(id, map)
-    return map
-  },
+    Store.set(`maps.${id}`, {
+      layers: [],
+      time: null,
+      selection: [],
+      viewports: {},
+      ...state
+    })
+
+    return this.getMap(id)
+  }
 
   getMap (id) {
-    return maps.get(id)
-  },
+    if (!this.hasMap(id)) return null
+
+    if (!this.maps.has(id)) {
+      this.maps.set(id, new KMap(`maps.${id}`))
+    }
+
+    return this.maps.get(id)
+  }
 
   getMaps () {
-    return [...maps.values()]
-  },
+    return Object.keys(Store.get('maps') ?? {})
+      .map(id => this.getMap(id))
+  }
 
-  // Unregistered first so the map is unreachable while its engine is released;
-  // its state is removed even if the engine fails to be destroyed, then the error is rethrown.
-  async removeMap (id) {
-    const map = maps.get(id)
-    if (!map) return false
-    maps.delete(id)
-    try {
-      await map.destroy()
-    } finally {
-      Store.unset([MAPS_PATH, id])
-    }
+  hasMap (id) {
+    return Store.has(`maps.${id}`)
+  }
+
+  removeMap (id) {
+    if (!this.hasMap(id)) return false
+
+    Store.unset(`maps.${id}`)
+    this.maps.delete(id)
+
     return true
   }
 }
+
+export const mapManager = new MapManager()

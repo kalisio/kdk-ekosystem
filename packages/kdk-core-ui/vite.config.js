@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { defineConfig, mergeConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { baseConfig } from '../../vite.base-config'
+import { baseConfig } from '../../vite.base-config.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -13,14 +13,11 @@ export default mergeConfig(baseConfig, defineConfig({
   ],
   build: {
     lib: {
-      entry: path.resolve(__dirname, 'src/index.js'),
-      formats: ['es', 'cjs'],
-      fileName: (format, name) => format === 'es' ? `${name}.mjs` : `${name}.cjs`
+      entry: path.resolve(__dirname, 'src/index.js')
     },
-    rollupOptions: {
-      external: [
-        'config'
-      ]
+    rolldownOptions: {
+      // 'config' is an alias resolved by the consuming app
+      external: ['config']
     }
   }
 }))

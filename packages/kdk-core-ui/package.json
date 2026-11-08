@@ -2,7 +2,6 @@
   "name": "@kalisio/kdk-core-ui",
   "description": "Kalisio Development Kit Core UI Package",
   "version": "0.2.0",
-  "packageManager": "pnpm@10.34.5",
   "type": "module",
   "exports": {
     ".": {
@@ -36,6 +35,7 @@
   },
   "scripts": {
     "build": "vite build",
+    "postbuild": "publint",
     "lint": "standard --fix",
     "test": "vitest run --coverage"
   },
@@ -51,7 +51,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "git+https": "git://github.com/kalisio/kdk-ekosystem.git",
+    "url": "git+https://github.com/kalisio/kdk-ekosystem.git",
     "directory": "packages/kdk-core-ui"
   },
   "bugs": {
@@ -59,17 +59,18 @@
   },
   "homepage": "https://github.com/kalisio/kdk-ekosystem/tree/main/packages/kdk-core-ui",
   "dependencies": {
-    "@feathersjs/client": "catalog:",
+    "@kalisio/common-core": "catalog:",
+    "@kalisio/common-graphics": "catalog:",
     "@kalisio/feathers-automerge": "catalog:",
     "@kalisio/feathers-s3": "catalog:",
-    "@kalisio/kdk-core-common": "workspace:^",
     "lodash-es": "catalog:"
   },
   "devDependencies": {
+    "@vitejs/plugin-vue": "catalog:"
   },
   "peerDependencies": {
-    "@kalisio/common-core": "catalog:",
-    "@kalisio/common-graphics": "catalog:",
+    "@feathersjs/client": "catalog:",
+    "@kalisio/kdk-core-common": "workspace:*",
     "vue": "catalog:"
   },
   "engines": {
