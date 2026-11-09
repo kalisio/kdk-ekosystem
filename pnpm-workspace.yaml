@@ -2,6 +2,20 @@ packages:
   - packages/**
   - examples/**
   - docs/
+allowBuilds:
+  '@mapbox/vtquery': true
+  cbor-extract: true
+  core-js: true
+  cpu-features: true
+  esbuild: true
+  gdal-async: true
+  msgpackr-extract: false
+  protobufjs: true
+  puppeteer: true
+  sharp: true
+  sqlite3: true
+  ssh2: true
+  vue-demi: true
 catalog:
   '@automerge/automerge-repo': 2.4.0
   '@automerge/automerge-repo-network-websocket': 2.4.0
@@ -18,10 +32,10 @@ catalog:
   '@eslint/js': 9.14.0
   '@feathersjs/adapter-commons': 5.0.50
   '@feathersjs/adapter-tests': 5.0.50
+  '@feathersjs/authentication': 5.0.50
   '@feathersjs/authentication-client': 5.0.50
   '@feathersjs/authentication-local': 5.0.50
   '@feathersjs/authentication-oauth': 5.0.50
-  '@feathersjs/authentication': 5.0.50
   '@feathersjs/client': 5.0.50
   '@feathersjs/commons': 5.0.50
   '@feathersjs/configuration': 5.0.50
@@ -32,22 +46,22 @@ catalog:
   '@feathersjs/mongodb': 5.0.50
   '@feathersjs/rest-client': 5.0.50
   '@feathersjs/schema': 5.0.50
-  '@feathersjs/socketio-client': 5.0.50
   '@feathersjs/socketio': 5.0.50
+  '@feathersjs/socketio-client': 5.0.50
   '@kalisio/common-core': 1.0.1
   '@kalisio/common-geospatial': 1.0.1
   '@kalisio/common-graphics': 1.0.1
   '@kalisio/feathers-automerge': 0.3.8
   '@kalisio/feathers-distributed': 3.1.0
   '@kalisio/feathers-import-export': 3.1.0
-  '@kalisio/feathers-tasks': 3.1.0
   '@kalisio/feathers-localforage': 3.1.0
   '@kalisio/feathers-mongodb-management': 3.1.0
   '@kalisio/feathers-s3': 3.1.0
+  '@kalisio/feathers-tasks': 3.1.0
   '@kalisio/feathers-webpush': 3.1.0
-  '@kalisio/krawler': 2.8.2
   '@kalisio/geo-pixel-stream': https://github.com/kalisio/geo-pixel-stream#gdal-async
   '@kalisio/kdk': 2.7.0
+  '@kalisio/krawler': 2.8.2
   '@kalisio/vitepress-theme': 2.1.0
   '@logtape/logtape': 0.7.0
   '@mapbox/mbtiles': 0.12.1
@@ -59,8 +73,8 @@ catalog:
   '@pdfme/schemas': 5.2.0
   '@pdfme/ui': 5.2.0
   '@quasar/app-vite': 2.5.1
-  '@quasar/quasar-app-extension-testing-unit-vitest': 1.2.4
   '@quasar/extras': 1.17.0
+  '@quasar/quasar-app-extension-testing-unit-vitest': 1.2.4
   '@quasar/vite-plugin': 1.11.0
   '@thumbmarkjs/thumbmarkjs': 1.7.5
   '@tmcw/togeojson': 7.1.2
@@ -71,8 +85,8 @@ catalog:
   '@turf/buffer': 7.3.5
   '@turf/center-of-mass': 7.3.5
   '@turf/centroid': 7.3.5
-  '@turf/convex': 7.3.5
   '@turf/clean-coords': 7.3.5
+  '@turf/convex': 7.3.5
   '@turf/distance': 7.3.5
   '@turf/envelope': 7.3.5
   '@turf/flatten': 7.3.5
@@ -87,18 +101,18 @@ catalog:
   '@turf/simplify': 7.3.5
   '@turf/truncate': 7.3.5
   '@turf/union': 7.3.5
-  '@vitest/coverage-v8': 5.1.0
   '@vitejs/plugin-vue': 6.0.4
+  '@vitest/coverage-v8': 5.1.0
   '@vue/eslint-config-prettier': ^10.1.0
   '@vue/test-utils': 2.4.6
   '@weacast/core': 2.3.1
   '@xmldom/xmldom': 0.9.12
-  archiver: 7.0.1
-  autoprefixer: 10.4.2
   ajv: 8.20.0
   ajv-formats: 3.0.1
   ajv-i18n: 4.2.0
   ajv-keywords: 5.1.0
+  archiver: 7.0.1
+  autoprefixer: 10.4.2
   boxen: 8.0.1
   bullmq: 5.71.1
   cac: 7.1.0
@@ -119,9 +133,9 @@ catalog:
   crypto-browserify: 3.12.0
   debug: 4.4.3
   dockerode: 2.5.8
+  ejs: 5.0.1
   email-templates: 13.0.1
   email-validator: 2.0.4
-  ejs: 5.0.1
   envsub: 4.1.0
   epsg-index: 2.0.0
   eslint: 9.14.0
@@ -130,29 +144,29 @@ catalog:
   express-rate-limit: 5.5.1
   fast-xml-parser: 5.11.1
   feathers-authentication-management: 4.0.0
-  feathers-mailer: 3.0.0
   feathers-hooks-common: 8.2.1
+  feathers-mailer: 3.0.0
   feathers-mongodb-fuzzy-search: 2.0.1
   feathers-mongodb-management: 2.0.1
   feathers-reactive: 0.11.0
   fs-blob-store: 5.2.1
+  fs-extra: 11.4.1
   gdal-async: 3.12.3
   geotiff: 3.0.5
   glob: 13.0.1
   globals: 16.4.0
   got: 15.1.0
-  fs-extra: 11.4.1
-  imapflow: 1.7.1
-  ioredis: 5.10.1
-  js-yaml: 5.4.3
-  jsdap: 8.1.0
-  jwt-decode: 3.1.2
   happy-dom: 20.9.0
   heap-js: 2.7.1
   helmet: 8.3.0
   http-proxy-middleware: 4.2.1
   husky: 9.1.7
+  imapflow: 1.7.1
+  ioredis: 5.10.1
   is-docker: 2.2.1
+  js-yaml: 5.4.3
+  jsdap: 8.1.0
+  jwt-decode: 3.1.2
   keycloak-js: 23.0.4
   knip: 6.7.0
   lcov-result-merger: 6.0.0
@@ -234,6 +248,7 @@ catalog:
   xml2js: 0.6.2
   zlib: 1.0.5
   zod: 4.4.3
+disallowWorkspaceCycles: true
 overrides:
   '@xmldom/xmldom@<0.8.4': '>=0.8.15 <0.9'
   brace-expansion@1.1.14: 1.1.18
@@ -246,18 +261,4 @@ overrides:
   socket.io-parser@4.2.6: 4.2.7
   undici@6.25.0: 6.27.0
   ws@8.18.3: 8.21.3
-allowBuilds:
-  '@mapbox/vtquery': true
-  core-js: true
-  cpu-features: true
-  esbuild: true
-  gdal-async: true
-  msgpackr-extract: false
-  protobufjs: true
-  puppeteer: true
-  sharp: true
-  sqlite3: true
-  ssh2: true
-  vue-demi: true
-disallowWorkspaceCycles: true
 pmOnFail: error
