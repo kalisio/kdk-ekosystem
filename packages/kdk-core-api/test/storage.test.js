@@ -4,13 +4,13 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'url'
 import request from 'superagent'
 import { Blob } from 'buffer'
-import { initialize, createApplication, hooks } from '../src/index.js'
+import { initialize, createApplication, hooks, createStorageService, removeStorageService } from '../src/index.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 describe('core:storage', () => {
-  let app, server, port, baseUrl, userService, userObject, storageService, storageObject, jwt
+  let app, server, port, baseUrl, userService, userObject, storageService, otherStorageService, storageObject, jwt
   const content = Buffer.from('some buffered data')
   const type = 'text/plain'
   const id = 'buffer.txt'
@@ -36,6 +36,10 @@ describe('core:storage', () => {
     expect(userService).toBeDefined()
     storageService = app.getService('storage')
     expect(storageService).toBeDefined()
+    // Additional storage service with its own config, config key inferred from service name, ie. otherStorage
+    await createStorageService.call(app, { name: 'other-storage' })
+    otherStorageService = app.getService('other-storage')
+    expect(otherStorageService).toBeDefined()
     // Now app is configured launch the server
     server = await app.listen(port)
     await new Promise(resolve => server.once('listening', () => resolve()))
@@ -116,6 +120,37 @@ describe('core:storage', () => {
     }
     expect(error).toBeDefined()
   }, 5000)
+
+  it('creates an object in additional storage', async () => {
+    const object = await otherStorageService.putObject({ id, buffer: content, type })
+    expect(object._id).toBe(`${id}`)
+    // Additional storage service relies on its own config, ie. prefix here
+    const prefixedObject = await storageService.get(`other-storage/${id}`)
+    expect(storageService.atob(prefixedObject.buffer).toString()).toBe(content.toString())
+  }, 10000)
+
+  it('gets an object from additional storage with middleware', async () => {
+    const response = await request
+      .get(`${baseUrl}/other-storage-objects/${id}`)
+      .query({ jwt })
+    expect(response.text).toBe(content.toString())
+  }, 5000)
+
+  it('removes an object from additional storage', async () => {
+    await otherStorageService.remove(id)
+    let error
+    try {
+      await storageService.get(`other-storage/${id}`)
+    } catch (e) {
+      error = e
+    }
+    expect(error).toBeDefined()
+  }, 5000)
+
+  it('unregisters the additional storage service', async () => {
+    await removeStorageService.call(app, { name: 'other-storage' })
+    expect(app.getService('other-storage')).toBeNull()
+  })
 
   // Cleanup
   afterAll(async () => {
