@@ -1,25 +1,15 @@
-const engines = new Map()
+import { assert, is } from '@kalisio/common-core/predicates'
+import { Registry } from '@kalisio/common-core/structures'
 
-export const EngineRegistry = {
-  register (type, factory) {
-    if (engines.has(type)) {
-      throw new Error(`Engine '${type}' already registered`)
-    }
-    if (typeof factory !== 'function') {
-      throw new Error(`Invalid engine factory: ${type}`)
-    }
-    engines.set(type, factory)
-  },
+class EngineRegistry extends Registry {
+  constructor () {
+    super('engines')
+  }
 
-  get (type) {
-    return engines.get(type)
-  },
-
-  has (type) {
-    return engines.has(type)
-  },
-
-  unregister (type) {
-    return engines.delete(type)
+  _validateEntry (type, factory) {
+    super._validateEntry(type, factory)
+    assert.that(factory, is.function, 'factory must be a function')
   }
 }
+
+export const Engines = new EngineRegistry()

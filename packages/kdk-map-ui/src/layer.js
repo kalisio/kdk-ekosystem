@@ -1,12 +1,17 @@
+import { assert, is } from '@kalisio/common-core/predicates'
 import { Store } from '@kalisio/kdk-core-ui'
 
 export class Layer {
-  constructor (path) {
-    this.path = path
+  constructor (id) {
+    this.id = id
+    this.path = Layer.getPath(id)
   }
 
-  get id () {
-    return this.path
+  static getPath (id) {
+    assert.that(id, is.safePropertyName, 'id must be a valid layer identifier')
+    return /^[\w-]+$/.test(id)
+      ? `layers.${id}`
+      : `layers[${JSON.stringify(id)}]`
   }
 
   get state () {
@@ -52,7 +57,7 @@ export class Layer {
   }
 
   setTranslation (key, locale, value) {
-    if (!key) throw new Error('Missing translation key')
+    assert.that(key, is.nonEmptyString, 'Missing translation key')
     this.set(`i18n.${locale}.${key}`, value)
   }
 
@@ -109,6 +114,7 @@ export class Layer {
   }
 
   getVariant (id) {
+    assert.that(id, is.safePropertyName, 'id must be a valid variant identifier')
     return this.variants[id]
   }
 }
