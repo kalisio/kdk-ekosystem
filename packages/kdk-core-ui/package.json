@@ -63,10 +63,14 @@
     "@kalisio/common-graphics": "catalog:",
     "@kalisio/feathers-automerge": "catalog:",
     "@kalisio/feathers-s3": "catalog:",
+    "happy-dom": "catalog:",
+    "idb-keyval": "catalog:",
     "lodash-es": "catalog:"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "catalog:"
+    "@vitest/browser-playwright": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "fake-indexeddb": "catalog:"
   },
   "peerDependencies": {
     "@feathersjs/client": "catalog:",

@@ -8,6 +8,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 export default mergeConfig(baseConfig, defineConfig({
   root: __dirname,
   test: {
-    name: 'kdk-core-ui'
+    name: 'kdk-core-ui',
+    environment: 'happy-dom'
   }
 }))
