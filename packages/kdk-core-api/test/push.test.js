@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
+import { createRequire } from 'node:module'
 import _ from 'lodash'
 import config from 'config'
 import { addSubscription, removeSubscription } from '@kalisio/feathers-webpush/client'
@@ -6,25 +7,30 @@ import { initialize, createApplication, hooks } from '../src/index.js'
 import { permissions } from '@kalisio/kdk-core-common'
 import { createMailerStub } from './utils.js'
 
+// Resolve web-push from feathers-webpush to use the same dependency instance
+const require = createRequire(import.meta.resolve('@kalisio/feathers-webpush/client'))
+const webpush = require('web-push')
+
 describe('core:push', () => {
-  let app, server, port, mailerStub, gmailUser, user,
+  let app, server, port, mailerStub, webpushStub, gmailUser, user,
     mailerService, usersService, pushService
 
   const subscription = {
-    endpoint: process.env.SUBSCRIPTION_ENDPOINT,
+    endpoint: 'https://push.example.test/subscriptions/active',
     keys: {
-      p256dh: process.env.SUBSCRIPTION_KEY_P256DH,
-      auth: process.env.SUBSCRIPTION_KEY_AUTH
+      p256dh: 'active-p256dh',
+      auth: 'active-auth'
     },
     browser: {
       name: 'chrome'
     }
   }
+
   const expiredSubscription = {
-    endpoint: process.env.EXPIRED_SUBSCRIPTION_ENDPOINT,
+    endpoint: 'https://push.example.test/subscriptions/expired',
     keys: {
-      p256dh: process.env.EXPIRED_SUBSCRIPTION_KEY_P256DH,
-      auth: process.env.EXPIRED_SUBSCRIPTION_KEY_AUTH
+      p256dh: 'expired-p256dh',
+      auth: 'expired-auth'
     },
     browser: {
       name: 'chrome'
@@ -32,22 +38,34 @@ describe('core:push', () => {
   }
 
   beforeAll(async () => {
-    // Register all default hooks for authorization
-    // Default rules for all users
+    // Register default authorization rules
     permissions.defineAbilities.registerHook(permissions.defineUserAbilities)
-    // Then rules for notifications
-    permissions.defineAbilities.registerHook(permissions.defineUserAbilities)
-
+    // Override web-push to simulate active and expired subscriptions
+    webpushStub = vi.spyOn(webpush, 'sendNotification')
+      .mockImplementation(async subscription => {
+        if (subscription.endpoint === expiredSubscription.endpoint) {
+          throw Object.assign(new Error('Subscription expired'), {
+            statusCode: 410,
+            endpoint: subscription.endpoint,
+            headers: {},
+            body: ''
+          })
+        }
+        return {
+          statusCode: 201,
+          headers: {},
+          body: ''
+        }
+      })
     // Override mailer to use a stub
     mailerStub = createMailerStub({
-      // Add required config to make account service work
       auth: { user: config.mailer.auth.user },
       templateDir: config.mailer.templateDir
     })
     app = createApplication({
       mailer: mailerStub
     })
-    // Register authorization/log hook
+    // Register authorization/log hooks
     app.hooks({
       before: { all: [hooks.authorise] },
       error: { all: hooks.log }
@@ -82,28 +100,29 @@ describe('core:push', () => {
     await new Promise(resolve => server.once('listening', () => resolve()))
   }, 10000)
 
-  it('setup access to gmail', async () => {
+  it('setup access to gmail', () => {
     const gmailApiConfig = app.get('gmailApi')
     gmailUser = gmailApiConfig.user
-    // gmailClient = await createGmailClient(gmailApiConfig)
-  }, 5000)
+  })
 
   it('create a user', async () => {
-    const usr = await usersService.create({
+    user = await usersService.create({
       email: gmailUser,
       password: 'Pass;word1',
       name: 'user'
     }, { noVerificationEmail: true })
-    user = usr
   }, 5000)
 
   it('a user should be able to register its subscriptions', async () => {
     const previousUser = _.cloneDeep(user)
     await addSubscription(user, subscription, 'subscriptions')
     // Subscriptions change detection requires the previous user to be set
-    await usersService.patch(user._id, { subscriptions: user.subscriptions }, { user: previousUser })
-    expect(user.subscriptions).toBeDefined()
-    expect(user.subscriptions.length === 1).toBe(true)
+    await usersService.patch(
+      user._id,
+      { subscriptions: user.subscriptions },
+      { user: previousUser }
+    )
+    expect(user.subscriptions).toHaveLength(1)
     expect(user.subscriptions[0].endpoint).toBe(subscription.endpoint)
     expect(user.subscriptions[0].keys.p256dh).toBe(subscription.keys.p256dh)
     expect(user.subscriptions[0].keys.auth).toBe(subscription.keys.auth)
@@ -111,32 +130,58 @@ describe('core:push', () => {
   }, 10000)
 
   it('check new subscription emails', () => {
-    // Add some delay to wait for email reception
-    mailerStub.checkEmail(user.subscriptions[0], mailerService.options.auth.user,
-      'Security alert - new browser detected', [new RegExp(user.profile.name, 'g'), new RegExp(subscription.browser.name, 'g')])
+    mailerStub.checkEmail(
+      user.subscriptions[0],
+      mailerService.options.auth.user,
+      'Security alert - new browser detected',
+      [
+        new RegExp(user.profile.name, 'g'),
+        new RegExp(subscription.browser.name, 'g')
+      ]
+    )
     mailerStub.checkNbEmails(1)
-    mailerStub.checkEmail(user.subscriptions[0], mailerService.options.auth.user,
-      'Security alert - new browser detected', [new RegExp(user.profile.name, 'g'), new RegExp(subscription.browser.name, 'g')])
+    mailerStub.checkEmail(
+      user.subscriptions[0],
+      mailerService.options.auth.user,
+      'Security alert - new browser detected',
+      [
+        new RegExp(user.profile.name, 'g'),
+        new RegExp(subscription.browser.name, 'g')
+      ]
+    )
     mailerStub.checkNbEmails(0)
   }, 15000)
 
   it('publishes a notification on the user\'s browser', async () => {
+    webpushStub.mockClear()
+    const notification = { title: 'title' }
     const operation = await pushService.create({
-      notification: { title: 'title' },
+      notification,
       subscriptionService: 'api/users',
       subscriptionProperty: 'subscriptions',
       subscriptionFilter: { _id: user._id }
     })
     expect(operation).toBeDefined()
+    expect(operation.succeeded).toHaveLength(1)
     expect(operation.succeeded[0].statusCode).toBe(201)
+    expect(operation.failed).toHaveLength(0)
+    expect(webpushStub).toHaveBeenCalledTimes(1)
+    expect(webpushStub).toHaveBeenCalledWith(
+      expect.objectContaining({
+        endpoint: subscription.endpoint
+      }),
+      JSON.stringify(notification)
+    )
   }, 10000)
 
   it('delete expired subscriptions', async () => {
+    webpushStub.mockClear()
     // Add expired subscription
     await addSubscription(user, expiredSubscription, 'subscriptions')
-    await usersService.patch(user._id, { subscriptions: user.subscriptions })
-    expect(user.subscriptions).toBeDefined()
-    expect(user.subscriptions.length === 2).toBe(true)
+    await usersService.patch(user._id, {
+      subscriptions: user.subscriptions
+    })
+    expect(user.subscriptions).toHaveLength(2)
     // Send push notification
     const operation = await pushService.create({
       notification: { title: 'title' },
@@ -144,28 +189,38 @@ describe('core:push', () => {
       subscriptionProperty: 'subscriptions',
       subscriptionFilter: { _id: user._id }
     })
-    const users = await usersService.find({ query: { email: gmailUser } })
-    expect(users.data.length > 0).toBe(true)
-    user = users.data[0]
-    // Check that expired subscriptions have been deleted
-    expect(user.subscriptions.length).toBe(1)
     expect(operation).toBeDefined()
-    expect(operation.succeeded.length).toBe(1)
+    expect(operation.succeeded).toHaveLength(1)
     expect(operation.succeeded[0].statusCode).toBe(201)
-    expect(operation.failed.length === 1).toBe(true)
-    expect((operation.failed[0].statusCode === 404) || (operation.failed[0].statusCode === 410)).toBe(true)
+    expect(operation.failed).toHaveLength(1)
+    expect(operation.failed[0].statusCode).toBe(410)
     expect(operation.failed[0].endpoint).toBe(expiredSubscription.endpoint)
+    expect(webpushStub).toHaveBeenCalledTimes(2)
+    // Retrieve the updated user
+    const users = await usersService.find({
+      query: { email: gmailUser }
+    })
+    expect(users.data.length).toBeGreaterThan(0)
+    user = users.data[0]
+    // Check that only the active subscription remains
+    expect(user.subscriptions).toHaveLength(1)
+    expect(user.subscriptions[0].endpoint).toBe(subscription.endpoint)
   }, 10000)
 
   it('a user should be able to delete its subscription', async () => {
-    await Promise.all(user.subscriptions.map(subscription => removeSubscription(user, subscription, 'subscriptions')))
-    expect(user.subscriptions.length === 0).toBe(true)
+    await Promise.all(user.subscriptions.map(subscription =>
+      removeSubscription(user, subscription, 'subscriptions')
+    ))
+    expect(user.subscriptions).toHaveLength(0)
   }, 10000)
 
-  // Cleanup
   afterAll(async () => {
-    if (server) await server.close()
-    await app.db.instance.dropDatabase()
-    await app.db.disconnect()
+    try {
+      if (server) await server.close()
+      if (app?.db?.instance) await app.db.instance.dropDatabase()
+      if (app?.db) await app.db.disconnect()
+    } finally {
+      webpushStub?.mockRestore()
+    }
   })
 })

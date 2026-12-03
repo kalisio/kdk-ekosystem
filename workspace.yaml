@@ -1,0 +1,3 @@
+catalog:
+  '@casl/ability': 6.7.3
+  '@casl/mongoose': 7.1.0

@@ -68,7 +68,6 @@
     "lodash-es": "catalog:"
   },
   "devDependencies": {
-    "@vitest/browser-playwright": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "fake-indexeddb": "catalog:"
   },
