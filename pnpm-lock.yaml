@@ -13,8 +13,8 @@ catalogs:
       specifier: 3.981.0
       version: 3.981.0
     '@casl/ability':
-      specifier: 6.3.0
-      version: 6.3.0
+      specifier: 6.7.3
+      version: 6.7.3
     '@casl/mongoose':
       specifier: 7.1.0
       version: 7.1.0
@@ -61,11 +61,11 @@ catalogs:
       specifier: 5.0.50
       version: 5.0.50
     '@kalisio/common-core':
-      specifier: 1.0.1
-      version: 1.0.1
+      specifier: 1.2.0
+      version: 1.2.0
     '@kalisio/common-graphics':
-      specifier: 1.0.1
-      version: 1.0.1
+      specifier: 1.2.0
+      version: 1.2.0
     '@kalisio/feathers-automerge':
       specifier: 0.4.0
       version: 0.4.0
@@ -93,9 +93,6 @@ catalogs:
     '@vitejs/plugin-vue':
       specifier: 6.0.10
       version: 6.0.10
-    '@vitest/browser-playwright':
-      specifier: 5.1.0
-      version: 5.1.0
     '@vitest/coverage-v8':
       specifier: 5.1.0
       version: 5.1.0
@@ -202,8 +199,8 @@ catalogs:
       specifier: 10.8.0
       version: 10.8.0
     moment:
-      specifier: 2.30.1
-      version: 2.30.1
+      specifier: 2.31.0
+      version: 2.31.0
     mongodb:
       specifier: 6.20.0
       version: 6.20.0
@@ -350,10 +347,10 @@ importers:
         version: 3.981.0
       '@casl/ability':
         specifier: 'catalog:'
-        version: 6.3.0
+        version: 6.7.3
       '@casl/mongoose':
         specifier: 'catalog:'
-        version: 7.1.0(@casl/ability@6.3.0)(mongoose@8.23.0(@aws-sdk/credential-providers@3.1018.0)(socks@2.8.7))
+        version: 7.1.0(@casl/ability@6.7.3)(mongoose@8.23.0(@aws-sdk/credential-providers@3.1018.0)(socks@2.8.7))
       '@feathersjs/authentication':
         specifier: 'catalog:'
         version: 5.0.50(typescript@6.0.3)
@@ -389,10 +386,10 @@ importers:
         version: 5.0.50
       '@kalisio/common-core':
         specifier: 'catalog:'
-        version: 1.0.1(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
+        version: 1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.31.0)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
       '@kalisio/feathers-import-export':
         specifier: 'catalog:'
-        version: 3.1.0(ajv@8.20.0)(lodash-es@4.18.1)(moment@2.30.1)(sift@17.1.3)
+        version: 3.1.0(ajv@8.20.0)(lodash-es@4.18.1)(moment@2.31.0)(sift@17.1.3)
       '@kalisio/feathers-s3':
         specifier: 'catalog:'
         version: 3.1.0(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
@@ -452,7 +449,7 @@ importers:
         version: 11.5.2
       moment:
         specifier: 'catalog:'
-        version: 2.30.1
+        version: 2.31.0
       mongodb:
         specifier: 'catalog:'
         version: 6.20.0(@aws-sdk/credential-providers@3.1018.0)(socks@2.8.7)
@@ -492,13 +489,13 @@ importers:
     dependencies:
       '@casl/ability':
         specifier: 'catalog:'
-        version: 6.3.0
+        version: 6.7.3
       '@casl/mongoose':
         specifier: 'catalog:'
-        version: 7.1.0(@casl/ability@6.3.0)(mongoose@8.23.0(@aws-sdk/credential-providers@3.1018.0)(socks@2.8.7))
+        version: 7.1.0(@casl/ability@6.7.3)(mongoose@8.23.0(@aws-sdk/credential-providers@3.1018.0)(socks@2.8.7))
       '@kalisio/common-core':
         specifier: 'catalog:'
-        version: 1.0.1(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
+        version: 1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
       ajv:
         specifier: 'catalog:'
         version: 8.20.0
@@ -529,10 +526,10 @@ importers:
         version: 5.0.50(typescript@6.0.3)
       '@kalisio/common-core':
         specifier: 'catalog:'
-        version: 1.0.1(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
+        version: 1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
       '@kalisio/common-graphics':
         specifier: 'catalog:'
-        version: 1.0.1(@kalisio/common-core@1.0.1(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3))(chroma-js@3.2.0)(lru-cache@11.5.2)
+        version: 1.2.0(@kalisio/common-core@1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3))
       '@kalisio/feathers-automerge':
         specifier: 'catalog:'
         version: 0.4.0
@@ -558,9 +555,6 @@ importers:
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
         version: 6.0.10(vite@8.3.6(@types/node@25.5.0)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))(vue@3.5.30(typescript@6.0.3))
-      '@vitest/browser-playwright':
-        specifier: 'catalog:'
-        version: 5.1.0(playwright@1.65.1)(vite@8.3.6(@types/node@25.5.0)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))(vitest@5.1.0)
       fake-indexeddb:
         specifier: 'catalog:'
         version: 6.2.8
@@ -611,7 +605,7 @@ importers:
         version: 10.2.5
       moment:
         specifier: 'catalog:'
-        version: 2.30.1
+        version: 2.31.0
       sift:
         specifier: 'catalog:'
         version: 17.1.3
@@ -666,7 +660,7 @@ importers:
         version: 4.18.1
       moment:
         specifier: 'catalog:'
-        version: 2.30.1
+        version: 2.31.0
       pmtiles:
         specifier: 'catalog:'
         version: 4.5.0
@@ -678,10 +672,10 @@ importers:
     dependencies:
       '@kalisio/common-core':
         specifier: 'catalog:'
-        version: 1.0.1(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
+        version: 1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
       '@kalisio/common-graphics':
         specifier: 'catalog:'
-        version: 1.0.1(@kalisio/common-core@1.0.1(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3))(chroma-js@3.2.0)(lru-cache@11.5.2)
+        version: 1.2.0(@kalisio/common-core@1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3))
       '@kalisio/kdk-core-ui':
         specifier: workspace:^
         version: link:../kdk-core-ui
@@ -1029,8 +1023,8 @@ packages:
   '@braintree/sanitize-url@6.0.4':
     resolution: {integrity: sha512-s3jaWicZd0pkP0jf5ysyHUI/RE7MHos6qlToFcGWXVp+ykHOy77OUMrfbgJ9it2C5bow7OIQwYYaHjk9XlBQ2A==}
 
-  '@casl/ability@6.3.0':
-    resolution: {integrity: sha512-Q1sF+bz90mJed1KfgbagbA5QIBjCgvLHGxVBd4EM7jkB+Oa2dQvnHmzoqogBWSjEVKQqmVe4oo0UTmY9zgLQiA==}
+  '@casl/ability@6.7.3':
+    resolution: {integrity: sha512-A4L28Ko+phJAsTDhRjzCOZWECQWN2jzZnJPnROWWHjJpyMq1h7h9ZqjwS2WbIUa3Z474X1ZPSgW0f1PboZGC0A==}
 
   '@casl/mongoose@7.1.0':
     resolution: {integrity: sha512-2/nVviBZpl5UCoNqhLSaCVAgRLwSFKJ7+P/9MuBh9ll2y3PYjmrTBj0sNzFFcuciCNH39u4acMsuhBil6ZPmZA==}
@@ -1761,13 +1755,56 @@ packages:
       sift:
         optional: true
 
-  '@kalisio/common-graphics@1.0.1':
-    resolution: {integrity: sha512-uP1k303zphsV0lRQiFuANd9Emjopp1A/g2wjncPs3lH+864BjiuwdvTKRGf4MVuE74Nf27gN4DRXf2/P6Yawgg==}
-    engines: {node: '>=20'}
+  '@kalisio/common-core@1.2.0':
+    resolution: {integrity: sha512-16pmUccXpgg3D4875cLOrTH0w0U10rs94ZWqBP5vFrbUOaLDoGgAyEt+1gil8wREz1sGgFB9LW/jIs6znwj0Vw==}
+    engines: {node: '>=24'}
     peerDependencies:
-      '@kalisio/common-core': 1.0.1
-      chroma-js: 3.2.0
-      lru-cache: 11.5.2
+      '@xmldom/xmldom': 0.9.12
+      ajv: 8.20.0
+      ajv-formats: 3.0.1
+      ajv-i18n: 4.2.0
+      ajv-keywords: 5.1.0
+      fast-xml-parser: 5.11.1
+      js-yaml: 5.4.3
+      lodash-es: 4.18.1
+      mathjs: 15.2.0
+      moment: 2.30.1
+      papaparse: 5.7.0
+      sanitize-html: 2.17.4
+      sift: 17.1.3
+    peerDependenciesMeta:
+      '@xmldom/xmldom':
+        optional: true
+      ajv:
+        optional: true
+      ajv-formats:
+        optional: true
+      ajv-i18n:
+        optional: true
+      ajv-keywords:
+        optional: true
+      fast-xml-parser:
+        optional: true
+      js-yaml:
+        optional: true
+      lodash-es:
+        optional: true
+      mathjs:
+        optional: true
+      moment:
+        optional: true
+      papaparse:
+        optional: true
+      sanitize-html:
+        optional: true
+      sift:
+        optional: true
+
+  '@kalisio/common-graphics@1.2.0':
+    resolution: {integrity: sha512-T1lDfCstZW+EadsTwjHWU1ESlCoEtzALfbwLXPV5N8Eq9Pqg+GGgVfB4jtDU673uXAHcws6DLyXkNNmOLiwxow==}
+    engines: {node: '>=24'}
+    peerDependencies:
+      '@kalisio/common-core': 1.2.0
       sharp: 0.34.5
     peerDependenciesMeta:
       sharp:
@@ -5860,6 +5897,9 @@ packages:
   moment@2.30.1:
     resolution: {integrity: sha512-uEmtNhbDOrWPFS+hdjFCBfy9f2YoyzRpwcl+DqpC6taX21FzsTLQVbMV/W7PzNSX6x/bhC1zA3c2UQ5NzH6how==}
 
+  moment@2.31.0:
+    resolution: {integrity: sha512-0acOTfMiWOheYS4eoWb80yYMb/JLvVv9SHbs2PehaDzfUG0Bw855SKyk0IKTnPGa5+U2bmi3W68l1+sGLX/pvw==}
+
   mongodb-connection-string-url@2.6.0:
     resolution: {integrity: sha512-WvTZlI9ab0QYtTYnuMLgobULWhokRjtC7db9LtcVfJ+Hsnyr5eo6ZtNAt3Ly24XZScGMelOcGtm7lSn0332tPQ==}
 
@@ -8365,17 +8405,18 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@blazediff/core@1.10.0': {}
+  '@blazediff/core@1.10.0':
+    optional: true
 
   '@braintree/sanitize-url@6.0.4': {}
 
-  '@casl/ability@6.3.0':
+  '@casl/ability@6.7.3':
     dependencies:
       '@ucast/mongo2js': 1.4.1
 
-  '@casl/mongoose@7.1.0(@casl/ability@6.3.0)(mongoose@8.23.0(@aws-sdk/credential-providers@3.1018.0)(socks@2.8.7))':
+  '@casl/mongoose@7.1.0(@casl/ability@6.7.3)(mongoose@8.23.0(@aws-sdk/credential-providers@3.1018.0)(socks@2.8.7))':
     dependencies:
-      '@casl/ability': 6.3.0
+      '@casl/ability': 6.7.3
       mongoose: 8.23.0(@aws-sdk/credential-providers@3.1018.0)(socks@2.8.7)
 
   '@cbor-extract/cbor-extract-darwin-arm64@2.2.2':
@@ -9268,11 +9309,44 @@ snapshots:
       sanitize-html: 2.17.4
       sift: 17.1.3
 
-  '@kalisio/common-graphics@1.0.1(@kalisio/common-core@1.0.1(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3))(chroma-js@3.2.0)(lru-cache@11.5.2)':
+  '@kalisio/common-core@1.0.1(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.31.0)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)':
+    optionalDependencies:
+      ajv: 8.20.0
+      lodash-es: 4.18.1
+      mathjs: 15.2.0
+      moment: 2.31.0
+      papaparse: 5.7.0
+      sanitize-html: 2.17.4
+      sift: 17.1.3
+
+  '@kalisio/common-core@1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)':
+    optionalDependencies:
+      ajv: 8.20.0
+      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-keywords: 5.1.0(ajv@8.20.0)
+      lodash-es: 4.18.1
+      mathjs: 15.2.0
+      moment: 2.30.1
+      papaparse: 5.7.0
+      sanitize-html: 2.17.4
+      sift: 17.1.3
+
+  '@kalisio/common-core@1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.31.0)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)':
+    optionalDependencies:
+      ajv: 8.20.0
+      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-keywords: 5.1.0(ajv@8.20.0)
+      lodash-es: 4.18.1
+      mathjs: 15.2.0
+      moment: 2.31.0
+      papaparse: 5.7.0
+      sanitize-html: 2.17.4
+      sift: 17.1.3
+
+  '@kalisio/common-graphics@1.2.0(@kalisio/common-core@1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3))':
     dependencies:
-      '@kalisio/common-core': 1.0.1(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
+      '@kalisio/common-core': 1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
       chroma-js: 3.2.0
-      lru-cache: 11.5.2
 
   '@kalisio/feathers-automerge@0.4.0':
     dependencies:
@@ -9287,9 +9361,9 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@kalisio/feathers-import-export@3.1.0(ajv@8.20.0)(lodash-es@4.18.1)(moment@2.30.1)(sift@17.1.3)':
+  '@kalisio/feathers-import-export@3.1.0(ajv@8.20.0)(lodash-es@4.18.1)(moment@2.31.0)(sift@17.1.3)':
     dependencies:
-      '@kalisio/common-core': 1.0.1(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
+      '@kalisio/common-core': 1.0.1(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.31.0)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
       '@kalisio/feathers-s3': 3.1.0(ajv@8.20.0)(lodash-es@4.18.1)(mathjs@15.2.0)(papaparse@5.7.0)(sanitize-html@2.17.4)(sift@17.1.3)
       JSONStream: 1.3.5
       archiver: 7.0.1
@@ -9624,7 +9698,8 @@ snapshots:
   '@pkgjs/parseargs@0.11.0':
     optional: true
 
-  '@polka/url@1.0.0-next.29': {}
+  '@polka/url@1.0.0-next.29':
+    optional: true
 
   '@publint/pack@0.1.7':
     dependencies:
@@ -10501,6 +10576,7 @@ snapshots:
       - msw
       - utf-8-validate
       - vite
+    optional: true
 
   '@vitest/browser@5.1.0(vite@8.3.6(@types/node@25.5.0)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))(vitest@5.1.0)':
     dependencies:
@@ -10519,6 +10595,7 @@ snapshots:
       - msw
       - utf-8-validate
       - vite
+    optional: true
 
   '@vitest/coverage-v8@5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)':
     dependencies:
@@ -10552,6 +10629,7 @@ snapshots:
   '@vitest/pretty-format@5.1.0':
     dependencies:
       tinyrainbow: 3.2.0
+    optional: true
 
   '@vitest/spy@5.1.0': {}
 
@@ -10564,12 +10642,14 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.0
       vitest: 5.1.0(@types/node@25.5.0)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.5.0)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))
+    optional: true
 
   '@vitest/utils@5.1.0':
     dependencies:
       '@vitest/pretty-format': 5.1.0
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
+    optional: true
 
   '@vue/compiler-core@3.5.30':
     dependencies:
@@ -10705,7 +10785,7 @@ snapshots:
       fs-extra: 10.1.0
       helmet: 5.1.1
       loglevel: 1.9.2
-      moment: 2.30.1
+      moment: 2.31.0
       mongodb: 3.7.4
       request: 2.88.2
       socket.io-client: 4.8.3
@@ -11353,7 +11433,8 @@ snapshots:
 
   content-type@1.0.5: {}
 
-  convert-source-map@2.0.0: {}
+  convert-source-map@2.0.0:
+    optional: true
 
   cookie-session@2.1.1:
     dependencies:
@@ -12512,7 +12593,8 @@ snapshots:
 
   fflate@0.8.2: {}
 
-  fflate@0.8.3: {}
+  fflate@0.8.3:
+    optional: true
 
   file-entry-cache@6.0.1:
     dependencies:
@@ -12520,7 +12602,7 @@ snapshots:
 
   file-stream-rotator@0.6.1:
     dependencies:
-      moment: 2.30.1
+      moment: 2.31.0
 
   fill-range@7.1.1:
     dependencies:
@@ -12570,7 +12652,8 @@ snapshots:
 
   flatted@3.4.2: {}
 
-  flatted@3.4.4: {}
+  flatted@3.4.4:
+    optional: true
 
   fn.name@1.1.0: {}
 
@@ -14059,6 +14142,8 @@ snapshots:
 
   moment@2.30.1: {}
 
+  moment@2.31.0: {}
+
   mongodb-connection-string-url@2.6.0:
     dependencies:
       '@types/whatwg-url': 8.2.2
@@ -14130,7 +14215,8 @@ snapshots:
 
   mri@1.2.0: {}
 
-  mrmime@2.0.1: {}
+  mrmime@2.0.1:
+    optional: true
 
   ms@2.0.0: {}
 
@@ -14476,7 +14562,8 @@ snapshots:
 
   path-type@4.0.0: {}
 
-  pathe@2.0.3: {}
+  pathe@2.0.3:
+    optional: true
 
   peberminta@0.9.0: {}
 
@@ -14499,17 +14586,20 @@ snapshots:
       find-up: 3.0.0
       load-json-file: 5.3.0
 
-  playwright-core@1.65.1: {}
+  playwright-core@1.65.1:
+    optional: true
 
   playwright@1.65.1:
     dependencies:
       playwright-core: 1.65.1
+    optional: true
 
   pmtiles@4.5.0:
     dependencies:
       fflate: 0.8.2
 
-  pngjs@7.0.0: {}
+  pngjs@7.0.0:
+    optional: true
 
   polyclip-ts@0.16.8:
     dependencies:
@@ -15145,6 +15235,7 @@ snapshots:
       '@polka/url': 1.0.0-next.29
       mrmime: 2.0.1
       totalist: 3.0.1
+    optional: true
 
   slash@3.0.0: {}
 
@@ -15512,7 +15603,8 @@ snapshots:
   token-stream@1.0.0:
     optional: true
 
-  totalist@3.0.1: {}
+  totalist@3.0.1:
+    optional: true
 
   tough-cookie@2.5.0:
     dependencies:
@@ -16025,7 +16117,8 @@ snapshots:
 
   ws@8.21.3: {}
 
-  ws@8.23.0: {}
+  ws@8.23.0:
+    optional: true
 
   xdg-basedir@4.0.0: {}
 
