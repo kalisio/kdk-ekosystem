@@ -6,7 +6,7 @@ _Kalisio Development Kit Map Common Package_
 
 ## Documentation
 
-Detailed documentation is available at the following [link](https://github.com/kalisio/kdk-ekosystem/packages/kdk-map-common).
+See the [application configuration documentation](https://github.com/kalisio/kdk-ekosystem/blob/HEAD/docs/packages/kdk-map-common/index.md#application-configuration) for the Node.js-only `@kalisio/kdk-map-common/configuration` entry point.
 
 ## License
 

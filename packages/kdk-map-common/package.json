@@ -9,10 +9,14 @@
       "development": "./src/index.js",
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
+    },
+    "./configuration": {
+      "node": "./src/configuration.js"
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "src/configuration.js"
   ],
   "standard": {
     "ignore": [
@@ -45,6 +49,7 @@
   },
   "homepage": "https://github.com/kalisio/kdk-ekosystem/tree/main/packages/kdk-map-common",
   "dependencies": {
+    "@kalisio/common-core": "catalog:",
     "@kalisio/kdk-core-common": "workspace:^",
     "@mapbox/sphericalmercator": "catalog:",
     "@weacast/core": "catalog:",
@@ -64,6 +69,9 @@
       ".": {
         "import": "./dist/index.mjs",
         "require": "./dist/index.cjs"
+      },
+      "./configuration": {
+        "node": "./src/configuration.js"
       }
     }
   }

@@ -9,11 +9,15 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
     },
+    "./configuration": {
+      "node": "./src/configuration.js"
+    },
     "./schemas/*": "./src/schemas/*"
   },
   "files": [
     "dist",
-    "src/schemas"
+    "src/schemas",
+    "src/configuration.js"
   ],
   "standard": {
     "ignore": [
@@ -69,6 +73,9 @@
       ".": {
         "import": "./dist/index.mjs",
         "require": "./dist/index.cjs"
+      },
+      "./configuration": {
+        "node": "./src/configuration.js"
       }
     }
   }

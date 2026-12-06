@@ -1,0 +1,97 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { assert, ensure, is } from '@kalisio/common-core/predicates'
+import { cast, object } from '@kalisio/common-core/utilities'
+
+function fileContains (path, value) {
+  try {
+    return readFileSync(path, 'utf8').includes(value)
+  } catch {
+    return false
+  }
+}
+
+function isDocker () {
+  return existsSync('/.dockerenv') ||
+    fileContains('/proc/self/cgroup', 'docker') ||
+    fileContains('/proc/self/mountinfo', '/docker/containers/')
+}
+
+function isDevelopment () {
+  return process.env.NODE_ENV === 'development'
+}
+
+export function resolveEnvironment () {
+  return {
+    environment: process.env.NODE_ENV || 'production',
+    isDevelopment: isDevelopment(),
+    isDocker: isDocker()
+  }
+}
+
+export function resolvePorts (options = {}) {
+  assert.that(options, is.plainObject, 'Port options must be a plain object')
+  const serverPort = process.env.PORT ?? process.env.HTTPS_PORT ?? options.serverPort ?? 8081
+  const clientPort = process.env.CLIENT_PORT ?? process.env.HTTPS_CLIENT_PORT ?? options.clientPort ?? 8080
+  const validPort = value => {
+    if (!is.number(value) && !(is.string(value) && /^\d+$/.test(value))) return false
+    const port = Number(value)
+    return Number.isInteger(port) && is.inRange(port, 1, 65535)
+  }
+  ensure.all([
+    { value: serverPort, validator: validPort, message: 'PORT must be an integer from 1 to 65535' },
+    { value: clientPort, validator: validPort, message: 'CLIENT_PORT must be an integer from 1 to 65535' }
+  ])
+  return {
+    serverPort: cast.integer(serverPort),
+    clientPort: cast.integer(clientPort)
+  }
+}
+
+export function resolveDomain (options) {
+  assert.that(options, is.plainObject, 'Domain options must be a plain object')
+  assert.that(options.name, is.nonEmptyString, 'Domain options require an application name')
+  const subdomain = process.env.SUBDOMAIN
+  if (subdomain) {
+    const host = `${process.env.HOST || process.env.HOSTNAME || options.name}.${subdomain}`
+    return { host, domain: `https://${host}`, protocol: 'https' }
+  }
+  const { clientPort, serverPort } = resolvePorts(options)
+  const port = isDevelopment() ? clientPort : serverPort
+  return { host: 'localhost', domain: `http://localhost:${port}`, protocol: 'http' }
+}
+
+export function resolveKeycloak () {
+  const rawUrl = process.env.KEYCLOAK_URL
+  const realm = process.env.KEYCLOAK_REALM
+  ensure.that(rawUrl, value => /^https?:\/\/[^/]/i.test(value) && is.url(value, ['http:', 'https:']),
+    'KEYCLOAK_URL must be an absolute HTTP(S) URL')
+  const parsed = new URL(rawUrl)
+  ensure.that(rawUrl, value => !/[\s\\?#]/u.test(value) && !parsed.username && !parsed.password,
+    'KEYCLOAK_URL cannot contain whitespace, backslashes, credentials, a query or a fragment')
+  ensure.that(realm, value => is.safePathSegment(value) && !/[\s%?#]/u.test(value),
+    'KEYCLOAK_REALM must be a non-empty URL path segment')
+  const url = rawUrl.replace(/\/+$/, '')
+  const issuer = `${url}/realms/${realm}`
+  const baseUrl = `${issuer}/protocol/openid-connect/`
+  return {
+    url,
+    realm,
+    issuer,
+    baseUrl,
+    authorizeUrl: `${baseUrl}auth`,
+    accessUrl: `${baseUrl}token`,
+    profileUrl: `${baseUrl}userinfo`,
+    logoutUrl: `${baseUrl}logout`,
+    jwksUrl: `${baseUrl}certs`
+  }
+}
+
+export function resolveApi (options = {}) {
+  assert.that(options, is.plainObject, 'API options must be a plain object')
+  const { apiPrefix = '/api', apiLimiter = null } = options
+  assert.that(apiPrefix, value => is.string(value) && (value === '' || value.startsWith('/')),
+    'apiPrefix must be empty or start with /')
+  assert.that(apiLimiter, value => is.nil(value) || is.plainObject(value),
+    'apiLimiter must be null or a plain object')
+  return object.clone({ apiPrefix, apiLimiter })
+}
