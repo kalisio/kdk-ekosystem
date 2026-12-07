@@ -60,6 +60,16 @@ export function resolveDomain (options) {
   return { host: 'localhost', domain: `http://localhost:${port}`, protocol: 'http' }
 }
 
+export function resolveApi (options = {}) {
+  assert.that(options, is.plainObject, 'API options must be a plain object')
+  const { apiPrefix = '/api', apiLimiter = null } = options
+  assert.that(apiPrefix, value => is.string(value) && (value === '' || value.startsWith('/')),
+    'apiPrefix must be empty or start with /')
+  assert.that(apiLimiter, value => is.nil(value) || is.plainObject(value),
+    'apiLimiter must be null or a plain object')
+  return object.clone({ apiPrefix, apiLimiter })
+}
+
 export function resolveKeycloak () {
   const rawUrl = process.env.KEYCLOAK_URL
   const realm = process.env.KEYCLOAK_REALM
@@ -86,12 +96,17 @@ export function resolveKeycloak () {
   }
 }
 
-export function resolveApi (options = {}) {
-  assert.that(options, is.plainObject, 'API options must be a plain object')
-  const { apiPrefix = '/api', apiLimiter = null } = options
-  assert.that(apiPrefix, value => is.string(value) && (value === '' || value.startsWith('/')),
-    'apiPrefix must be empty or start with /')
-  assert.that(apiLimiter, value => is.nil(value) || is.plainObject(value),
-    'apiLimiter must be null or a plain object')
-  return object.clone({ apiPrefix, apiLimiter })
+export function resolveS3 () {
+  return {
+    s3Client: {
+      credentials: {
+        accessKeyId: process.env.S3_ACCESS_KEY || process.env.S3_ACCESS_KEY_ID,
+        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY
+      },
+      endpoint: process.env.S3_ENDPOINT,
+      region: process.env.S3_REGION,
+      signatureVersion: 'v4'
+    },
+    bucket: process.env.S3_BUCKET
+  }
 }
