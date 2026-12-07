@@ -21,5 +21,11 @@ export function resolvePlanets (planets = {}) {
       imgSrc.add(gateway)
     }
   }
-  return { planets: object.clone(planets), connectSrc: [...connectSrc], imgSrc: [...imgSrc] }
+  return {
+    planets: object.clone(planets),
+    csp: {
+      connectSrc: [...connectSrc],
+      imgSrc: [...imgSrc]
+    }
+  }
 }
