@@ -10,7 +10,9 @@
       "require": "./dist/index.cjs"
     },
     "./configuration": {
-      "node": "./src/configuration.js"
+      "development": "./src/configuration.js",
+      "import": "./dist/configuration.mjs",
+      "require": "./dist/configuration.cjs"
     },
     "./schemas/*": "./src/schemas/*"
   },
@@ -75,7 +77,8 @@
         "require": "./dist/index.cjs"
       },
       "./configuration": {
-        "node": "./src/configuration.js"
+        "import": "./dist/configuration.mjs",
+        "require": "./dist/configuration.cjs"
       }
     }
   }
