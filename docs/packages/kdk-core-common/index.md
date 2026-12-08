@@ -9,6 +9,14 @@ description: The Kalisio Development Kit Core Common Package
 
 Import the synchronous resolvers from `@kalisio/kdk-core-common/configuration` in Node.js 24. The dedicated entry point supports ESM imports and native CommonJS `require()`. Use it in API and frontend build configuration files. The separate Node.js-only export keeps Docker’s filesystem checks and other server configuration code out of the browser-facing main entry point. Resolvers read environment variables when called. Developer assertions follow the common-core mode selected at import time.
 
+The `import` and `require` conditions select the built ESM (`dist/configuration.mjs`) and CommonJS (`dist/configuration.cjs`) files respectively. When working with local, unbuilt packages, set this environment variable before launching the process that loads your configuration:
+
+```bash
+export NODE_OPTIONS=--conditions=development
+```
+
+The `development` condition takes precedence and selects `src/configuration.js` for both ESM and CommonJS. Node applies the condition to transitive dependencies as well, so linked dependencies with a `development` export can also load from source. Webpack's `resolve.conditionNames` applies only to modules Webpack resolves. Native Node.js loads files such as `config/default.cjs` using its own conditions.
+
 ### `resolveEnvironment()`
 
 Returns `{ environment, isDevelopment, isDocker }`. `environment` is the current `NODE_ENV` or `production` when unset or empty. Custom values are preserved. `isDevelopment` is true exactly when the environment is `development`. `isDocker` reflects native Node.js filesystem checks for `/.dockerenv`, Docker markers in `/proc/self/cgroup`, or Docker container mounts in `/proc/self/mountinfo`, independently of `NODE_ENV`. There are no options or required variables.

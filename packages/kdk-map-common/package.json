@@ -11,9 +11,7 @@
       "require": "./dist/index.cjs"
     },
     "./configuration": {
-      "development": "./src/configuration.js",
-      "import": "./dist/configuration.mjs",
-      "require": "./dist/configuration.cjs"
+      "node": "./src/configuration.js"
     }
   },
   "files": [
@@ -29,7 +27,7 @@
     "build": "vite build",
     "postbuild": "publint",
     "lint": "standard --fix",
-    "test": "vitest run --coverage"
+    "test": "vite build && vitest run --coverage"
   },
   "keywords": [
     "kalisio"
@@ -73,8 +71,7 @@
         "require": "./dist/index.cjs"
       },
       "./configuration": {
-        "import": "./dist/configuration.mjs",
-        "require": "./dist/configuration.cjs"
+        "node": "./src/configuration.js"
       }
     }
   }

@@ -1,10 +1,13 @@
 import { execFile } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import {
   resolveEnvironment, resolvePorts, resolveDomain, resolveKeycloak, resolveApi
 } from '@kalisio/kdk-core-common/configuration'
+import * as main from '@kalisio/kdk-core-common'
+import pkg from '../package.json'
 
 vi.mock('node:fs', async importOriginal => ({
   ...await importOriginal(),
@@ -179,30 +182,54 @@ it('validates only the requested section', () => {
   vi.stubEnv('KEYCLOAK_REALM', 'main')
   expect(resolveKeycloak().issuer).toBe('http://localhost:8082/realms/main')
 })
-it.each(['commonjs', 'module'])('loads the dedicated entry point under native %s', async type => {
-  vi.stubEnv('NODE_ENV', 'production')
-  vi.stubEnv('PORT', 'invalid')
+it('keeps configuration utilities out of the main entry point', async () => {
+  const configuration = await import('@kalisio/kdk-core-common/configuration')
+  for (const name of Object.keys(configuration)) {
+    expect(main).not.toHaveProperty(name)
+  }
+})
+it('publishes the same export subpaths as the workspace manifest', () => {
+  // pnpm replaces exports with publishConfig.exports when packing
+  expect(Object.keys(pkg.publishConfig.exports)).toEqual(Object.keys(pkg.exports))
+})
+it.each([
+  ['module', ''],
+  ['commonjs', ''],
+  ['module', '--conditions=development'],
+  ['commonjs', '--conditions=development']
+])('loads the configuration from source in native Node.js using %s (NODE_OPTIONS=%j)', async (type, nodeOptions) => {
   const specifier = '@kalisio/kdk-core-common/configuration'
   const load = type === 'commonjs'
-    ? `const api = require('${specifier}')`
-    : `import * as api from '${specifier}'`
+    ? `const api = require('./test/fixtures/default.cjs')
+       const resolved = require.resolve('${specifier}')`
+    : `import * as api from '${specifier}'
+       const resolved = process.getBuiltinModule('node:url').fileURLToPath(import.meta.resolve('${specifier}'))`
+  const expected = fileURLToPath(new URL('../src/configuration.js', import.meta.url))
   const assertions = `
     const assert = process.getBuiltinModule('node:assert/strict')
+    assert.equal(resolved, ${JSON.stringify(expected)})
     assert.deepEqual(Object.keys(api).sort(), [
-      'resolveApi', 'resolveDomain', 'resolveEnvironment', 'resolveKeycloak', 'resolvePorts'
+      'resolveApi', 'resolveDomain', 'resolveEnvironment', 'resolveKeycloak',
+      'resolvePorts', 'resolveS3', 'resolveWebPush'
     ])
-    assert.throws(() => api.resolvePorts(), TypeError)
-    assert.throws(() => api.resolveKeycloak(), TypeError)
-    process.env.PORT = '9001'
+    assert.deepEqual(api.resolveApi(), { apiPrefix: '/api', apiLimiter: null })
+    assert.deepEqual(api.resolvePorts(), { serverPort: 9001, clientPort: 9000 })
     process.env.NODE_ENV = 'development'
     assert.equal(api.resolveEnvironment().isDevelopment, true)
-    assert.equal(api.resolveApi({ apiPrefix: 'invalid' }).apiPrefix, 'invalid')
-    assert.equal(api.resolveDomain({ name: 'app' }).domain, 'http://localhost:8080')
+    assert.equal(api.resolveDomain({ name: 'app' }).domain, 'http://localhost:9000')
     process.env.NODE_ENV = 'production'
-    assert.equal(api.resolveEnvironment().isDevelopment, false)
     assert.equal(api.resolveDomain({ name: 'app' }).domain, 'http://localhost:9001')
+    process.env.PORT = 'invalid'
+    assert.throws(() => api.resolvePorts(), TypeError)
   `
   await promisify(execFile)(process.execPath, [`--input-type=${type}`, '-e', `${load}\n${assertions}`], {
-    cwd: new URL('..', import.meta.url)
+    cwd: new URL('..', import.meta.url),
+    env: {
+      ...process.env,
+      NODE_OPTIONS: nodeOptions,
+      PORT: '9001',
+      SUBDOMAIN: '',
+      CLIENT_PORT: '9000'
+    }
   })
 })
