@@ -151,28 +151,18 @@ describe('resolveKeycloak', () => {
 })
 
 describe('resolveApi', () => {
-  it('defaults to /api with no API rate limiter', () => {
-    expect(resolveApi()).toEqual({ apiPrefix: '/api', apiLimiter: null })
+  it('defaults to /api', () => {
+    expect(resolveApi()).toEqual({ apiPrefix: '/api' })
   })
-  it('preserves a custom limiter, callbacks and the root API path', () => {
-    const http = Object.freeze({ windowMs: 60000, max: 120, services: () => false })
-    const websocket = Object.freeze({ interval: 60000, tokensPerInterval: 120 })
-    const apiLimiter = Object.freeze({ http, websocket })
-    const options = Object.freeze({ apiPrefix: '', apiLimiter })
-    const config = resolveApi(options)
-    expect(config).toEqual({ apiPrefix: '', apiLimiter })
-    expect(config.apiLimiter).not.toBe(apiLimiter)
-    expect(config.apiLimiter.http).not.toBe(http)
-    expect(config.apiLimiter.http.services).toBe(http.services)
-    config.apiLimiter.http.max = 1
-    expect(http.max).toBe(120)
+  it('accepts the root API path and rejects invalid prefixes', () => {
+    expect(resolveApi({ apiPrefix: '' }).apiPrefix).toBe('')
     expect(resolveApi({ apiPrefix: '/v2' }).apiPrefix).toBe('/v2')
     expect(() => resolveApi({ apiPrefix: 'v2' })).toThrow(/apiPrefix/)
     expect(() => resolveApi({ apiPrefix: 1 })).toThrow(/apiPrefix/)
     expect(() => resolveApi(null)).toThrow(/options/)
-    expect(() => resolveApi({ apiLimiter: 120 })).toThrow(/apiLimiter/)
   })
 })
+
 it('validates only the requested section', () => {
   vi.stubEnv('PORT', 'invalid')
   vi.stubEnv('KEYCLOAK_URL', 'invalid')
@@ -212,7 +202,7 @@ it.each([
       'resolveApi', 'resolveDomain', 'resolveEnvironment', 'resolveKeycloak',
       'resolvePorts', 'resolveS3', 'resolveWebPush'
     ])
-    assert.deepEqual(api.resolveApi(), { apiPrefix: '/api', apiLimiter: null })
+    assert.deepEqual(api.resolveApi(), { apiPrefix: '/api' })
     assert.deepEqual(api.resolvePorts(), { serverPort: 9001, clientPort: 9000 })
     process.env.NODE_ENV = 'development'
     assert.equal(api.resolveEnvironment().isDevelopment, true)

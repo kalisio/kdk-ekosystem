@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { assert, ensure, is } from '@kalisio/common-core/predicates'
-import { cast, object } from '@kalisio/common-core/utilities'
+import { cast } from '@kalisio/common-core/utilities'
 
 function fileContains (path, value) {
   try {
@@ -62,12 +62,10 @@ export function resolveDomain (options) {
 
 export function resolveApi (options = {}) {
   assert.that(options, is.plainObject, 'API options must be a plain object')
-  const { apiPrefix = '/api', apiLimiter = null } = options
+  const { apiPrefix = '/api' } = options
   assert.that(apiPrefix, value => is.string(value) && (value === '' || value.startsWith('/')),
     'apiPrefix must be empty or start with /')
-  assert.that(apiLimiter, value => is.nil(value) || is.plainObject(value),
-    'apiLimiter must be null or a plain object')
-  return object.clone({ apiPrefix, apiLimiter })
+  return { apiPrefix }
 }
 
 export function resolveKeycloak () {
