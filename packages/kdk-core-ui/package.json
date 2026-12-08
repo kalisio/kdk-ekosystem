@@ -8,6 +8,11 @@
       "development": "./src/index.js",
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
+    },
+    "./i18n": {
+      "development": "./src/i18n.js",
+      "import": "./dist/i18n.mjs",
+      "require": "./dist/i18n.cjs"
     }
   },
   "files": [
@@ -74,7 +79,9 @@
   "peerDependencies": {
     "@feathersjs/client": "catalog:",
     "@kalisio/kdk-core-common": "workspace:*",
-    "vue": "catalog:"
+    "quasar": "catalog:",
+    "vue": "catalog:",
+    "vue-i18n": "catalog:"
   },
   "engines": {
     "node": ">=24"
@@ -85,6 +92,10 @@
       ".": {
         "import": "./dist/index.mjs",
         "require": "./dist/index.cjs"
+      },
+      "./i18n": {
+        "import": "./dist/i18n.mjs",
+        "require": "./dist/i18n.cjs"
       }
     }
   }

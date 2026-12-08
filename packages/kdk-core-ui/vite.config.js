@@ -13,7 +13,10 @@ export default mergeConfig(baseConfig, defineConfig({
   ],
   build: {
     lib: {
-      entry: path.resolve(__dirname, 'src/index.js')
+      entry: {
+        index: path.resolve(__dirname, 'src/index.js'),
+        i18n: path.resolve(__dirname, 'src/i18n.js')
+      }
     },
     rolldownOptions: {
       // 'config' is an alias resolved by the consuming app
