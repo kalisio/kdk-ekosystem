@@ -47,7 +47,7 @@ Initializes the shared common-core `Locales` instance and returns a promise for 
 
 KDK includes English and French core messages as a static bundle. Application bundles can supply message objects or asynchronous loaders. For the same locale and key, application messages override KDK messages, and later application bundles override earlier ones. Nested message objects merge by key. Vue I18n resolves missing messages using the locale-specific dictionaries and fallback chain.
 
-In a browser app, install Quasar before calling `create` so its initial installation runs before KDK sets the language pack. Pack selection uses common-core's `locale.candidates()` to try the current locale and its variants, then the fallback locale and its variants. The built-in loaders map `en` and `en-US` to US English and `fr` to French. The first matching loader supplies the pack. If no loader matches, Quasar keeps its currently installed language.
+In a browser app, you must install Quasar before calling `i18n.create()`. Installing Quasar afterward can override the language pack selected during initialization. Pack selection uses common-core's `locale.candidates()` to try the current locale and its variants, then the fallback locale and its variants. The built-in loaders map `en` and `en-US` to US English and `fr` to French. The first matching loader supplies the pack. If no loader matches, Quasar keeps its currently installed language.
 
 ```js
 import { createApp } from 'vue'
@@ -87,6 +87,27 @@ app.use(await i18n.create({
 
 Initialization loads the translation contributions for the initial locale, its variants and the fallback chain. A translation or Quasar pack loading failure rejects `create`. The shared `Locales` instance is initialized before loading, so retry initialization before proceeding with app setup.
 
+Other packages must wait for `i18n.create()` to resolve before registering locale resources with the shared `Locales` instance. Runtime language switching is intentionally unsupported for now. Initialization selects the Quasar language pack once.
+
+### `Composer.tie(value, params?)`
+
+The global Composer provides `tie()` for values that can be translation keys or literal strings. It uses Vue I18n's fallback chain and supports interpolation. If no translation exists, it returns the original string verbatim. It also returns empty strings and non-string values unchanged. Calls to `tie()` suppress missing translation and fallback warnings.
+
+For example, with `locale: 'fr'`, `fallback: 'en'`, and an English bundle containing `app.title` set to `'Layer catalog'` and `app.welcome` set to `'Welcome, {name}!'`, a component can use both Composer methods directly.
+
+```js
+import { useI18n } from 'vue-i18n'
+
+const { t, tie } = useI18n({ useScope: 'global' })
+
+t('CANCEL') // 'Annuler'
+tie('CANCEL') // 'Annuler'
+tie('app.title') // 'Layer catalog' (English fallback)
+tie('app.welcome', { name: 'Sam' }) // 'Welcome, Sam!'
+tie('Hello {name}', { name: 'Sam' }) // 'Hello {name}'
+tie('Contact support@example.com') // 'Contact support@example.com'
+```
+
 ### `i18n.registerBundle(composer, bundle)`
 
 After initialization, pass the target Vue I18n Composer, typically the plugin's `global` Composer. The function returns a promise that resolves after all contributions in the new bundle have loaded and been merged into the Composer. It also registers the bundle and its locale tags in the shared `Locales` instance. New messages take precedence for the same locale and key. If a loader rejects, the Composer and shared `Locales` keep their previous messages and resources.
@@ -111,4 +132,4 @@ await i18n.registerBundle(translations.global, bundle)
 const label = translations.global.t('layers.roads')
 ```
 
-Runtime language switching and bundle caching are outside the current API. Initialization selects the Quasar pack once. A subsequent registration loads the new bundle only, including any contributions for locales outside the initial fallback chain.
+A subsequent registration loads the new bundle only, including any contributions for locales outside the initial fallback chain. Bundle caching is outside the current API.

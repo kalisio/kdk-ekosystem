@@ -16,7 +16,7 @@ function normalizeBundle (bundle) {
   if (!is.plainObject(bundle)) throw new TypeError('Translation bundle must be a plain object')
   const normalized = {}
   for (const [code, resource] of Object.entries(bundle)) {
-    const canonical = Intl.getCanonicalLocales(code)[0]
+    const canonical = locale.normalize(code)
     if (Object.hasOwn(normalized, canonical)) throw new Error(`Duplicate resource locale: ${canonical}`)
     normalized[canonical] = resource
   }
@@ -52,6 +52,7 @@ async function create (options = {}) {
   }
 
   const current = locales.getCurrent()
+  const fallbackLocale = locales.getFallback()
   const messages = {}
   // Locales returns the newest contribution first for each locale.
   for (const { locale: code, resource } of locales.getResources('i18n').reverse()) {
@@ -60,16 +61,24 @@ async function create (options = {}) {
     object.merge(messages[code], translations)
   }
   const languages = { ...quasarLanguages, ...applicationLanguages }
-  const language = locale.candidates(current, fallback).find(code => Object.hasOwn(languages, code))
+  const language = locale.candidates(current, fallbackLocale).find(code => Object.hasOwn(languages, code))
   const instance = createI18n({
     legacy: false,
     globalInjection: true,
     locale: current,
-    fallbackLocale: Intl.getCanonicalLocales(fallback)[0],
+    fallbackLocale,
     escapeParameter: true,
     fallbackWarn: false,
     messages
   })
+  instance.global.tie = (value, params = {}) => {
+    if (!is.nonEmptyString(value)) return value
+    // Vue I18n compiles missing keys as messages when given a boolean default.
+    return instance.global.t(value, params, {
+      missingWarn: false,
+      fallbackWarn: false
+    })
+  }
   if (language) Lang.set((await languages[language]()).default)
   return instance
 }
@@ -83,8 +92,7 @@ async function registerBundle (composer, bundle) {
   ))
   register(locales, normalized)
   for (const [code, translations] of messages) {
-    const merged = object.merge({}, composer.getLocaleMessage(code))
-    composer.setLocaleMessage(code, object.merge(merged, translations))
+    composer.mergeLocaleMessage(code, translations)
   }
 }
 

@@ -1,5 +1,6 @@
 import { Lang, Quasar } from 'quasar'
-import { createApp } from 'vue'
+import { createApp, h } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { EventBus, getLocales } from '@kalisio/common-core/runtime'
 import { locale } from '@kalisio/common-core/utilities'
 import { i18n } from '../src/i18n.js'
@@ -30,6 +31,34 @@ describe('i18n', () => {
       { locale: 'fr', resource: expect.objectContaining({ CANCEL: 'Annuler' }) },
       { locale: 'en', resource: expect.objectContaining({ CANCEL: 'Cancel' }) }
     ])
+  })
+  it('translates known keys through the global Composer and preserves literal values', async () => {
+    const app = createApp({
+      setup () {
+        const { t, tie } = useI18n({ useScope: 'global' })
+        expect(t('CANCEL')).toBe('Annuler')
+        expect(tie('CANCEL')).toBe('Annuler')
+        expect(tie('welcome', { name: 'Sam' })).toBe('Welcome, Sam!')
+        expect(tie('Hello {name}', { name: 'Sam' })).toBe('Hello {name}')
+        expect(tie('Contact support@example.com')).toBe('Contact support@example.com')
+        expect(tie('yes | no')).toBe('yes | no')
+        expect(tie('missing.key')).toBe('missing.key')
+        for (const value of ['', undefined, null, false, 0, {}]) {
+          expect(tie(value)).toBe(value)
+        }
+        return () => h('div')
+      }
+    })
+    app.use(Quasar)
+    app.use(await i18n.create({
+      locale: 'fr',
+      fallback: 'en',
+      bundles: [{ en: { welcome: 'Welcome, {name}!' } }]
+    }))
+    const warn = vi.spyOn(console, 'warn')
+    app.mount(document.createElement('div'))
+    app.unmount()
+    expect(warn).not.toHaveBeenCalled()
   })
   it('normalizes explicit locales, forwards the event bus and loads the default US English pack', async () => {
     const detect = vi.spyOn(locale, 'get')

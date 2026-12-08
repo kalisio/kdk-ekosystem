@@ -1,6 +1,8 @@
 [
-  "core-api",
-  "core-common",
-  "core-ui",
+  "kdk-core-common",
+  "kdk-core-api",
+  "kdk-core-ui",
+  "kdk-map-common",
+  "kdk-map-api",
   "kdk-map-ui"
 ]
