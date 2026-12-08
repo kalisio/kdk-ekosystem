@@ -162,7 +162,6 @@ describe('resolveApi', () => {
     expect(() => resolveApi(null)).toThrow(/options/)
   })
 })
-
 it('validates only the requested section', () => {
   vi.stubEnv('PORT', 'invalid')
   vi.stubEnv('KEYCLOAK_URL', 'invalid')
@@ -187,17 +186,27 @@ it.each([
   ['commonjs', ''],
   ['module', '--conditions=development'],
   ['commonjs', '--conditions=development']
-])('loads the configuration from source in native Node.js using %s (NODE_OPTIONS=%j)', async (type, nodeOptions) => {
+])('resolves the configuration to source in native Node.js using %s (NODE_OPTIONS=%j)', async (type, nodeOptions) => {
+  // Resolution only: loading would also require dependencies to be built
+  const specifier = '@kalisio/kdk-core-common/configuration'
+  const resolved = type === 'commonjs'
+    ? `require.resolve('${specifier}')`
+    : `process.getBuiltinModule('node:url').fileURLToPath(import.meta.resolve('${specifier}'))`
+  const expected = fileURLToPath(new URL('../src/configuration.js', import.meta.url))
+  const script = `process.getBuiltinModule('node:assert/strict').equal(${resolved}, ${JSON.stringify(expected)})`
+  await promisify(execFile)(process.execPath, [`--input-type=${type}`, '-e', script], {
+    cwd: new URL('..', import.meta.url),
+    env: { ...process.env, NODE_OPTIONS: nodeOptions }
+  })
+})
+it.each(['module', 'commonjs'])('loads the configuration in native Node.js using %s', async type => {
+  // Workspace dependencies may be linked without a build, so load them from source
   const specifier = '@kalisio/kdk-core-common/configuration'
   const load = type === 'commonjs'
-    ? `const api = require('./test/fixtures/default.cjs')
-       const resolved = require.resolve('${specifier}')`
-    : `import * as api from '${specifier}'
-       const resolved = process.getBuiltinModule('node:url').fileURLToPath(import.meta.resolve('${specifier}'))`
-  const expected = fileURLToPath(new URL('../src/configuration.js', import.meta.url))
+    ? 'const api = require(\'./test/fixtures/default.cjs\')'
+    : `import * as api from '${specifier}'`
   const assertions = `
     const assert = process.getBuiltinModule('node:assert/strict')
-    assert.equal(resolved, ${JSON.stringify(expected)})
     assert.deepEqual(Object.keys(api).sort(), [
       'resolveApi', 'resolveDomain', 'resolveEnvironment', 'resolveKeycloak',
       'resolvePorts', 'resolveS3', 'resolveWebPush'
@@ -216,7 +225,7 @@ it.each([
     cwd: new URL('..', import.meta.url),
     env: {
       ...process.env,
-      NODE_OPTIONS: nodeOptions,
+      NODE_OPTIONS: '--conditions=development',
       PORT: '9001',
       SUBDOMAIN: '',
       CLIENT_PORT: '9000'
