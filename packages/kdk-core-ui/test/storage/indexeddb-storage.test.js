@@ -35,6 +35,9 @@ describe('IndexedDBStorage', () => {
     it.each(Object.keys(OPERATIONS))('%s rejects', async (operation) => {
       await expect(storage[operation](...OPERATIONS[operation])).rejects.toThrow(/initialized/)
     })
+    it('keys rejects', async () => {
+      await expect(storage.keys()).rejects.toThrow(/initialized/)
+    })
   })
 
   describe('initialization', () => {
@@ -104,7 +107,14 @@ describe('IndexedDBStorage', () => {
         await expect(storage[operation](key, ...args)).rejects.toThrow(/key/)
       }
     })
-    it('isolates databases by prefix', async () => {
+    it('lists the keys of its database', async () => {
+      await storage.set('first', 1)
+      await storage.set('second', null)
+      expect((await storage.keys()).sort()).toEqual(['first', 'second'])
+      storage.initialize('other')
+      expect(await storage.keys()).toEqual([])
+    })
+    it('isolates databases by name', async () => {
       await storage.set('key', 'app')
       storage.initialize('other')
       expect(await storage.has('key')).toBe(false)

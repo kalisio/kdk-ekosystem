@@ -1,8 +1,8 @@
-import { createStore, get, set, update, del } from 'idb-keyval'
+import { createStore, get, set, update, del, keys } from 'idb-keyval'
 import { assert, is } from '@kalisio/common-core/predicates'
 import { getLogger } from '@kalisio/common-core/runtime'
 
-const logger = getLogger(['quasar-core', 'idb-storage'])
+const logger = getLogger(['kdk-core-ui', 'idb-storage'])
 
 const validKey = (key) => {
   assert.that(key, is.nonEmptyString, 'Storage key must be a non-empty string')
@@ -45,6 +45,9 @@ export const createIndexedDBStorage = () => {
     },
     async remove (key) {
       return del(validKey(key), getStore())
+    },
+    async keys () {
+      return keys(getStore())
     }
   }
 }

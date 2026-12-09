@@ -46,6 +46,9 @@ describe.each(BACKENDS)('%s', (backend, name) => {
     it.each(Object.keys(OPERATIONS))('%s throws', (operation) => {
       expect(() => storage[operation](...OPERATIONS[operation])).toThrow(/initialized/)
     })
+    it('keys throws', () => {
+      expect(() => storage.keys()).toThrow(/initialized/)
+    })
   })
 
   describe('initialization', () => {
@@ -70,6 +73,7 @@ describe.each(BACKENDS)('%s', (backend, name) => {
       for (const [operation, args] of Object.entries(OPERATIONS)) {
         expect(() => storage[operation](...args)).toThrow(/not available/)
       }
+      expect(() => storage.keys()).toThrow(/not available/)
     })
 
     it('warns and throws on every operation when the storage does not exist', () => {
@@ -80,6 +84,7 @@ describe.each(BACKENDS)('%s', (backend, name) => {
       for (const [operation, args] of Object.entries(OPERATIONS)) {
         expect(() => storage[operation](...args)).toThrow(/not available/)
       }
+      expect(() => storage.keys()).toThrow(/not available/)
     })
   })
 
@@ -114,6 +119,34 @@ describe.each(BACKENDS)('%s', (backend, name) => {
       storage.remove('key')
       expect(storage.has('key')).toBe(false)
       expect(storage.get('key', 'default')).toBe('default')
+    })
+
+    it('lists keys without their storage prefix', () => {
+      storage.set('first', 1)
+      storage.set('app-second', null)
+      expect(storage.keys().sort()).toEqual(['app-second', 'first'])
+    })
+
+    it('returns an empty array when storage is empty', () => {
+      expect(storage.keys()).toEqual([])
+    })
+
+    it('only lists keys in the current namespace', () => {
+      storage.set('first', 1)
+      globalThis[name].setItem('unprefixed', '2')
+      storage.initialize('application')
+      expect(storage.keys()).toEqual([])
+      storage.set('second', 3)
+      expect(storage.keys()).toEqual(['second'])
+      storage.initialize('app')
+      expect(storage.keys()).toEqual(['first'])
+    })
+
+    it('omits removed keys', () => {
+      storage.set('first', 1)
+      storage.set('second', 2)
+      storage.remove('first')
+      expect(storage.keys()).toEqual(['second'])
     })
 
     it('updates a missing value', () => {

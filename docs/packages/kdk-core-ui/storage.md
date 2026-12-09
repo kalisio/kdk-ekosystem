@@ -22,11 +22,11 @@ SessionStorage.initialize('map-app')
 SessionStorage.set('active-layer', 'roads')
 ```
 
-Both expose synchronous `set`, `get`, `has`, `update`, and `remove` methods.
+Both expose synchronous `set`, `get`, `has`, `update`, `remove`, and `keys` methods. `keys()` returns an array of keys in the configured namespace with the storage prefix removed.
 
 ## IndexedDB
 
-`IndexedDBStorage` is the shared instance. Use `createIndexedDBStorage()` to create a separate instance and initialize it with its own database name. The `set`, `get`, `has`, `update`, and `remove` methods are asynchronous. An update reads and writes the value in one IndexedDB transaction.
+`IndexedDBStorage` is the shared instance. Use `createIndexedDBStorage()` to create a separate instance and initialize it with its own database name. The `set`, `get`, `has`, `update`, `remove`, and `keys` methods are asynchronous. `await storage.keys()` returns an array of keys in that instance's database. An update reads and writes the value in one IndexedDB transaction. Values are stored with the browser's structured clone instead of JSON, so dates, maps, and blobs keep their type.
 
 ```js
 import { IndexedDBStorage } from '@kalisio/kdk-core-ui'
@@ -39,6 +39,8 @@ const lastSync = await IndexedDBStorage.get('last-sync', null)
 ## Offline cache
 
 `LocalCache` uses IndexedDB for items and reference counts, and Cache Storage for fetched responses. It requires Cache Storage and Web Locks in a secure context such as HTTPS or localhost. Resource entries are reference-counted so multiple callers can share a cached response.
+
+Use `await LocalCache.getStorage().keys()` to list the keys saved with `setItem()`.
 
 ```js
 import { LocalCache } from '@kalisio/kdk-core-ui'

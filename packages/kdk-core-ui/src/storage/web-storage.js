@@ -1,7 +1,7 @@
 import { assert, is } from '@kalisio/common-core/predicates'
 import { getLogger } from '@kalisio/common-core/runtime'
 
-const logger = getLogger(['quasar-core', 'web-storage'])
+const logger = getLogger(['kdk-core-ui', 'web-storage'])
 
 const validKey = (key) => {
   assert.that(key, is.nonEmptyString, 'Storage key must be a non-empty string')
@@ -69,6 +69,18 @@ const createWebStorage = (name) => {
     },
     remove (key) {
       getStorage().removeItem(localKey(key))
+    },
+    keys () {
+      const backend = getStorage()
+      const namespace = `${prefix}-`
+      const keys = []
+      for (let index = 0; index < backend.length; index++) {
+        const key = backend.key(index)
+        if (key?.startsWith(namespace) && key.length > namespace.length) {
+          keys.push(key.slice(namespace.length))
+        }
+      }
+      return keys
     }
   }
 }
