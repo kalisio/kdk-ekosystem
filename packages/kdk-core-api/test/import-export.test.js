@@ -29,7 +29,7 @@ describe('core:import-export', () => {
     await new Promise(resolve => server.once('listening', () => resolve()))
   }, 10000)
 
-  it('create a user collection', () => {
+  it('create a user collection', async () => {
     const users = []
     for (let i = 0; i < 5000; i++) {
       users.push({
@@ -39,7 +39,8 @@ describe('core:import-export', () => {
         name: `user${i}`
       })
     }
-    return usersService._create(users, { noVerificationEmail: true })
+    const createdUsers = await usersService._create(users, { noVerificationEmail: true })
+    expect(createdUsers).toHaveLength(users.length)
   }, 50000)
 
   it('export users collection in json', async () => {

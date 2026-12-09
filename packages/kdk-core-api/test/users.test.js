@@ -83,6 +83,14 @@ describe('core:users', () => {
     adminAccessToken = await authenticationService.createAccessToken({
       sub: anotherUserObject._id
     })
+    await expect(authenticationService.verifyAccessToken(userIdAccessToken)).resolves.toMatchObject({ sub: userObject._id.toString() })
+    await expect(authenticationService.verifyAccessToken(emailAccessToken)).resolves.toMatchObject({ sub: userObject.email })
+    await expect(authenticationService.verifyAccessToken(phoneAccessToken)).resolves.toMatchObject({ sub: userObject.profile.phone })
+    await expect(authenticationService.verifyAccessToken(statelessAccessToken)).resolves.toMatchObject({
+      sub: 'mycustomapp',
+      property: 'mycustomproperty'
+    })
+    await expect(authenticationService.verifyAccessToken(adminAccessToken)).resolves.toMatchObject({ sub: anotherUserObject._id.toString() })
   })
 
   it('checks all user tokens are recognized', async () => {

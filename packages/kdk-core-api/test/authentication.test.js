@@ -59,6 +59,9 @@ describe('core:authentication', () => {
     phoneAccessToken = await authenticationService.createAccessToken({
       sub: userObject.profile.phone
     })
+    await expect(authenticationService.verifyAccessToken(userIdAccessToken)).resolves.toMatchObject({ sub: userObject._id.toString() })
+    await expect(authenticationService.verifyAccessToken(emailAccessToken)).resolves.toMatchObject({ sub: userObject.email })
+    await expect(authenticationService.verifyAccessToken(phoneAccessToken)).resolves.toMatchObject({ sub: userObject.profile.phone })
   })
 
   it('checks all user tokens are recognized', async () => {
@@ -136,6 +139,10 @@ describe('core:authentication', () => {
     }, {
       subject: 'mycustomapp'
     })
+    await expect(authenticationService.verifyAccessToken(statelessAccessToken)).resolves.toMatchObject({
+      sub: 'mycustomapp',
+      property: 'mycustomproperty'
+    })
   })
 
   it('checks stateless token is recognized', async () => {
@@ -172,6 +179,7 @@ describe('core:authentication', () => {
 
   it('removes user', async () => {
     await userService.remove(userObject._id)
+    await expect(userService.get(userObject._id)).rejects.toMatchObject({ name: 'NotFound' })
   }, 5000)
 
   // Cleanup

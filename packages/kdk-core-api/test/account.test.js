@@ -96,6 +96,7 @@ describe('core:account', () => {
   it('setup access to gmail', async () => {
     const gmailApiConfig = app.get('gmailApi')
     gmailUser = gmailApiConfig.user
+    expect(gmailUser).toMatch(/^[^@]+@[^@]+$/)
     // gmailClient = await createGmailClient(gmailApiConfig)
   }, 5000)
 
@@ -117,7 +118,7 @@ describe('core:account', () => {
   it('check signup verification email', () => {
     mailerStub.checkEmail(userObject, mailerService.options.auth.user,
       'Confirm your signup', [new RegExp(userObject.profile.name, 'g'), new RegExp(userObject.email, 'g'), new RegExp(userObject.verifyShortToken, 'g'), new RegExp(userObject.verifyShortToken, 'g')])
-    mailerStub.checkNbEmails(0)
+    expect(mailerStub.getPendingEmailCount()).toBe(0)
     // Add some delay to wait for email reception
     /*
     setTimeout(() => {
@@ -161,7 +162,7 @@ describe('core:account', () => {
   it('check signup verified email', () => {
     mailerStub.checkEmail(userObject, mailerService.options.auth.user,
       'Thank you, your email has been verified', [new RegExp(userObject.email, 'g')])
-    mailerStub.checkNbEmails(0)
+    expect(mailerStub.getPendingEmailCount()).toBe(0)
     // Add some delay to wait for email reception
     /*
     setTimeout(() => {
@@ -194,7 +195,7 @@ describe('core:account', () => {
     const message = mailerStub.checkEmail(userObject, mailerService.options.auth.user,
       'Reset your password', [new RegExp(userObject.profile.name, 'g'), new RegExp(userObject.email, 'g')])
     checkToken(message)
-    mailerStub.checkNbEmails(0)
+    expect(mailerStub.getPendingEmailCount()).toBe(0)
     // Add some delay to wait for email reception
     /*
     setTimeout(() => {
@@ -242,7 +243,7 @@ describe('core:account', () => {
   it('check reset password email', () => {
     mailerStub.checkEmail(userObject, mailerService.options.auth.user,
       'Your password was reset', [new RegExp(userObject.profile.name, 'g'), new RegExp(userObject.email, 'g')])
-    mailerStub.checkNbEmails(0)
+    expect(mailerStub.getPendingEmailCount()).toBe(0)
     // Add some delay to wait for email reception
     /*
     setTimeout(() => {
@@ -299,7 +300,7 @@ describe('core:account', () => {
   it('check changed password email', () => {
     mailerStub.checkEmail(userObject, mailerService.options.auth.user,
       'Your password was changed', [new RegExp(userObject.profile.name, 'g'), new RegExp(userObject.email, 'g')])
-    mailerStub.checkNbEmails(0)
+    expect(mailerStub.getPendingEmailCount()).toBe(0)
     // Add some delay to wait for email reception
     /*
     setTimeout(() => {
@@ -338,7 +339,7 @@ describe('core:account', () => {
   it('check identity change email', () => {
     mailerStub.checkEmail(userObject, mailerService.options.auth.user,
       'Your account information was changed', [new RegExp(userObject.profile.name, 'g'), new RegExp(gmailUser.replace('com', 'xyz'), 'g'), new RegExp(userObject.verifyShortToken, 'g')])
-    mailerStub.checkNbEmails(0)
+    expect(mailerStub.getPendingEmailCount()).toBe(0)
     // Add some delay to wait for email reception
     /*
     setTimeout(() => {
@@ -373,6 +374,7 @@ describe('core:account', () => {
 
   it('removes user', async () => {
     await userService.remove(userObject._id, { user: userObject })
+    await expect(userService.get(userObject._id)).rejects.toMatchObject({ name: 'NotFound' })
   }, 5000)
 
   it('check invitation email does not exist', async () => {

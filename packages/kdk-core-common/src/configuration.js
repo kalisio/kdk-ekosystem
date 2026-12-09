@@ -75,7 +75,9 @@ export function resolveKeycloak () {
     'KEYCLOAK_URL cannot contain whitespace, backslashes, credentials, a query or a fragment')
   ensure.that(realm, value => is.safePathSegment(value) && !/[\s%?#]/u.test(value),
     'KEYCLOAK_REALM must be a non-empty URL path segment')
-  const url = rawUrl.replace(/\/+$/, '')
+  let end = rawUrl.length
+  while (rawUrl[end - 1] === '/') end--
+  const url = rawUrl.slice(0, end)
   const issuer = `${url}/realms/${realm}`
   const baseUrl = `${issuer}/protocol/openid-connect/`
   return {

@@ -103,6 +103,7 @@ describe('core:push', () => {
   it('setup access to gmail', () => {
     const gmailApiConfig = app.get('gmailApi')
     gmailUser = gmailApiConfig.user
+    expect(gmailUser).toMatch(/^[^@]+@[^@]+$/)
   })
 
   it('create a user', async () => {
@@ -111,6 +112,7 @@ describe('core:push', () => {
       password: 'Pass;word1',
       name: 'user'
     }, { noVerificationEmail: true })
+    expect(user.email).toBe(gmailUser)
   }, 5000)
 
   it('a user should be able to register its subscriptions', async () => {
@@ -139,7 +141,7 @@ describe('core:push', () => {
         new RegExp(subscription.browser.name, 'g')
       ]
     )
-    mailerStub.checkNbEmails(1)
+    expect(mailerStub.getPendingEmailCount()).toBe(1)
     mailerStub.checkEmail(
       user.subscriptions[0],
       mailerService.options.auth.user,
@@ -149,7 +151,7 @@ describe('core:push', () => {
         new RegExp(subscription.browser.name, 'g')
       ]
     )
-    mailerStub.checkNbEmails(0)
+    expect(mailerStub.getPendingEmailCount()).toBe(0)
   }, 15000)
 
   it('publishes a notification on the user\'s browser', async () => {

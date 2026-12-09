@@ -232,10 +232,12 @@ it.each([
     : `process.getBuiltinModule('node:url').fileURLToPath(import.meta.resolve('${specifier}'))`
   const expected = fileURLToPath(new URL('../src/configuration.js', import.meta.url))
   const script = `process.getBuiltinModule('node:assert/strict').equal(${resolved}, ${JSON.stringify(expected)})`
-  await promisify(execFile)(process.execPath, [`--input-type=${type}`, '-e', script], {
+  const execution = promisify(execFile)(process.execPath, [`--input-type=${type}`, '-e', script], {
     cwd: new URL('..', import.meta.url),
     env: { ...process.env, NODE_OPTIONS: nodeOptions }
   })
+  await execution
+  expect(execution.child.exitCode).toBe(0)
 })
 it.each(['module', 'commonjs'])('loads the configuration in native Node.js using %s', async type => {
   // Workspace dependencies may be linked without a build, so load them from source
@@ -259,7 +261,7 @@ it.each(['module', 'commonjs'])('loads the configuration in native Node.js using
     process.env.PORT = 'invalid'
     assert.throws(() => api.resolvePorts(), TypeError)
   `
-  await promisify(execFile)(process.execPath, [`--input-type=${type}`, '-e', `${load}\n${assertions}`], {
+  const execution = promisify(execFile)(process.execPath, [`--input-type=${type}`, '-e', `${load}\n${assertions}`], {
     cwd: new URL('..', import.meta.url),
     env: {
       ...process.env,
@@ -269,4 +271,6 @@ it.each(['module', 'commonjs'])('loads the configuration in native Node.js using
       CLIENT_PORT: '9000'
     }
   })
+  await execution
+  expect(execution.child.exitCode).toBe(0)
 })

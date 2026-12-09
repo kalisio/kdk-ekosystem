@@ -27,6 +27,7 @@ describe('core:schemas', () => {
     await app.configure(initialize)
     // Create default service to store data
     service = declareService('service', app, memory({ multi: true, operators: ['$exists'] }))
+    expect(app.getService('service')).toBe(service)
     service.hooks({
       before: {
         create: (hook) => hooks.validateData(schema)(hook)

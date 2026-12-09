@@ -81,10 +81,12 @@ it.each([
     : `process.getBuiltinModule('node:url').fileURLToPath(import.meta.resolve('${specifier}'))`
   const expected = fileURLToPath(new URL('../src/configuration.js', import.meta.url))
   const script = `process.getBuiltinModule('node:assert/strict').equal(${resolved}, ${JSON.stringify(expected)})`
-  await promisify(execFile)(process.execPath, [`--input-type=${type}`, '-e', script], {
+  const execution = promisify(execFile)(process.execPath, [`--input-type=${type}`, '-e', script], {
     cwd: new URL('..', import.meta.url),
     env: { ...process.env, NODE_OPTIONS: nodeOptions }
   })
+  await execution
+  expect(execution.child.exitCode).toBe(0)
 })
 it.each(['module', 'commonjs'])('loads the configuration in native Node.js using %s', async type => {
   // Workspace dependencies may be linked without a build, so load them from source
@@ -97,10 +99,12 @@ it.each(['module', 'commonjs'])('loads the configuration in native Node.js using
     assert.deepEqual(Object.keys(api), ['resolvePlanets'])
     assert.deepEqual(api.resolvePlanets(), { planets: {}, csp: { connectSrc: [], imgSrc: [] } })
   `
-  await promisify(execFile)(process.execPath, [`--input-type=${type}`, '-e', `${load}\n${assertions}`], {
+  const execution = promisify(execFile)(process.execPath, [`--input-type=${type}`, '-e', `${load}\n${assertions}`], {
     cwd: new URL('..', import.meta.url),
     env: { ...process.env, NODE_OPTIONS: '--conditions=development' }
   })
+  await execution
+  expect(execution.child.exitCode).toBe(0)
 })
 it('applies the development condition to a transitive workspace dependency', async () => {
   const script = `
@@ -118,8 +122,10 @@ it('applies the development condition to a transitive workspace dependency', asy
     hooks.deregister()
     assert.ok(coreURL.endsWith('/kdk-core-common/src/index.js'), coreURL)
   `
-  await promisify(execFile)(process.execPath, ['--input-type=commonjs', '-e', script], {
+  const execution = promisify(execFile)(process.execPath, ['--input-type=commonjs', '-e', script], {
     cwd: new URL('..', import.meta.url),
     env: { ...process.env, NODE_OPTIONS: '--conditions=development' }
   })
+  await execution
+  expect(execution.child.exitCode).toBe(0)
 })

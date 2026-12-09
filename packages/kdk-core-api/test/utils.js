@@ -25,10 +25,7 @@ export const createMailerStub = (stubConfig) => {
       }
       return emails.shift()
     },
-    // Helper function used to check the number of sent emails
-    checkNbEmails: (count) => {
-      expect(emails.length).toBe(count)
-    }
+    getPendingEmailCount: () => emails.length
   }, stubConfig)
 }
 

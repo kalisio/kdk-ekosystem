@@ -94,7 +94,9 @@ describe('core:storage', () => {
       PartNumber: 1,
       UploadId
     })
-    await storageService.completeMultipartUpload({ id: file, UploadId, parts: [{ PartNumber: 1, ETag }] })
+    const object = await storageService.completeMultipartUpload({ id: file, UploadId, parts: [{ PartNumber: 1, ETag }] })
+    expect(object.Key).toBe(file)
+    expect(object.ETag).toEqual(expect.any(String))
   }, 10000)
 
   it('gets a file from storage', async () => {

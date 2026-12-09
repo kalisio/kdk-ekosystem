@@ -66,11 +66,8 @@ describe('core:services', () => {
     expect(response.body).toEqual({ isRunning: true, isDatabaseRunning: true })
   }, 5000)
 
-  it('register webhooks', () => {
-    app.createWebhook('webhook', { filter: { service: { $in: ['users'] }, operation: 'get' } })
-  })
-
   it('unauthorized user cannot access webhooks', async () => {
+    app.createWebhook('webhook', { filter: { service: { $in: ['users'] }, operation: 'get' } })
     let error
     await request
       .post(`${baseUrl}/webhooks/webhook`)
