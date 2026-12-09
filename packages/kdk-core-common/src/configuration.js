@@ -98,19 +98,23 @@ export function resolveS3 (options = {}) {
   assert.that(options, is.plainObject, 'S3 options must be a plain object')
   const endpoint = process.env.S3_ENDPOINT ?? options.endpoint
   const bucket = process.env.S3_BUCKET ?? options.bucket
+  const prefix = process.env.S3_PREFIX ?? options.prefix
   const cspEndpoint = endpoint && bucket ? new URL(endpoint) : undefined
   if (cspEndpoint) cspEndpoint.hostname = `${bucket}.${cspEndpoint.hostname}`
   return {
     client: {
-      credentials: {
-        accessKeyId: process.env.S3_ACCESS_KEY ?? process.env.S3_ACCESS_KEY_ID ?? options.accessKeyId,
-        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? options.secretAccessKey
+      s3Client: {
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY ?? process.env.S3_ACCESS_KEY_ID ?? options.accessKeyId,
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? options.secretAccessKey
+        },
+        endpoint,
+        region: process.env.S3_REGION ?? options.region,
+        signatureVersion: options.signatureVersion ?? 'v4'
       },
-      endpoint,
-      region: process.env.S3_REGION ?? options.region,
-      signatureVersion: options.signatureVersion ?? 'v4'
+      bucket,
+      prefix
     },
-    bucket,
     csp: cspEndpoint ? { connectSrc: [cspEndpoint.origin] } : {}
   }
 }
