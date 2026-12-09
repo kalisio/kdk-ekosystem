@@ -96,17 +96,23 @@ export function resolveKeycloak () {
 
 export function resolveS3 (options = {}) {
   assert.that(options, is.plainObject, 'S3 options must be a plain object')
+  const endpoint = process.env.S3_ENDPOINT ?? options.endpoint
   return {
     s3Client: {
       credentials: {
         accessKeyId: process.env.S3_ACCESS_KEY ?? process.env.S3_ACCESS_KEY_ID ?? options.accessKeyId,
         secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? options.secretAccessKey
       },
-      endpoint: process.env.S3_ENDPOINT ?? options.endpoint,
+      endpoint,
       region: process.env.S3_REGION ?? options.region,
       signatureVersion: options.signatureVersion ?? 'v4'
     },
-    bucket: process.env.S3_BUCKET ?? options.bucket
+    bucket: process.env.S3_BUCKET ?? options.bucket,
+    csp: endpoint
+      ? {
+          connectSrc: [new URL(endpoint).origin]
+        }
+      : {}
   }
 }
 
