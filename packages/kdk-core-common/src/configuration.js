@@ -41,10 +41,7 @@ export function resolvePorts (options = {}) {
     { value: serverPort, validator: validPort, message: 'PORT must be an integer from 1 to 65535' },
     { value: clientPort, validator: validPort, message: 'CLIENT_PORT must be an integer from 1 to 65535' }
   ])
-  return {
-    serverPort: cast.integer(serverPort),
-    clientPort: cast.integer(clientPort)
-  }
+  return { server: cast.integer(serverPort), client: cast.integer(clientPort) }
 }
 
 export function resolveDomain (options) {
@@ -62,10 +59,10 @@ export function resolveDomain (options) {
 
 export function resolveApi (options = {}) {
   assert.that(options, is.plainObject, 'API options must be a plain object')
-  const { apiPrefix = '/api' } = options
-  assert.that(apiPrefix, value => is.string(value) && (value === '' || value.startsWith('/')),
-    'apiPrefix must be empty or start with /')
-  return { apiPrefix }
+  const { prefix = '/api' } = options
+  assert.that(prefix, value => is.string(value) && (value === '' || value.startsWith('/')),
+    'prefix must be empty or start with /')
+  return { prefix }
 }
 
 export function resolveKeycloak () {
@@ -102,7 +99,7 @@ export function resolveS3 (options = {}) {
   const cspEndpoint = endpoint && bucket ? new URL(endpoint) : undefined
   if (cspEndpoint) cspEndpoint.hostname = `${bucket}.${cspEndpoint.hostname}`
   return {
-    client: {
+    options: {
       s3Client: {
         credentials: {
           accessKeyId: process.env.S3_ACCESS_KEY ?? process.env.S3_ACCESS_KEY_ID ?? options.accessKeyId,
@@ -116,7 +113,8 @@ export function resolveS3 (options = {}) {
       prefix
     },
     csp: {
-      connectSrc: cspEndpoint ? [cspEndpoint.origin] : []
+      connectSrc: cspEndpoint ? [cspEndpoint.origin] : [],
+      frameSrc: cspEndpoint ? [cspEndpoint.origin] : []
     }
   }
 }
