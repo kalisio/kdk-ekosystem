@@ -115,7 +115,9 @@ export function resolveS3 (options = {}) {
       bucket,
       prefix
     },
-    csp: cspEndpoint ? { connectSrc: [cspEndpoint.origin] } : {}
+    csp: {
+      connectSrc: cspEndpoint ? [cspEndpoint.origin] : []
+    }
   }
 }
 
