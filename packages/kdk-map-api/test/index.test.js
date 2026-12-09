@@ -396,7 +396,7 @@ describe('map:services', () => {
   it('performs unauthorised element aggregation on vigicrues observations service', async () => {
     try {
       await vigicruesObsService.find({
-        query: Object.assign({ $sort: { time: -1 }, $limit: 1, $group: { property: { $accumulator: { lang: 'js' } } } }, aggregationQuery)
+        query: { $sort: { time: -1 }, $limit: 1, $group: { property: { $accumulator: { lang: 'js' } } }, ...aggregationQuery }
       })
     } catch (error) {
       expect(error).toBeDefined()
@@ -404,7 +404,7 @@ describe('map:services', () => {
     }
     try {
       await vigicruesObsService.find({
-        query: Object.assign({ $sort: { time: -1 }, $limit: 1, $group: { property: { $sum: { $function: { lang: 'js' } } } } }, aggregationQuery)
+        query: { $sort: { time: -1 }, $limit: 1, $group: { property: { $sum: { $function: { lang: 'js' } } } }, ...aggregationQuery }
       })
     } catch (error) {
       expect(error).toBeDefined()
@@ -414,7 +414,7 @@ describe('map:services', () => {
 
   it('performs element aggregation on vigicrues observations service', async () => {
     const result = await vigicruesObsService.find({
-      query: Object.assign({}, aggregationQuery)
+      query: { ...aggregationQuery }
     })
     expect(result.features.length).toBe(1)
     const feature = result.features[0]
@@ -427,7 +427,7 @@ describe('map:services', () => {
 
   it('performs sorted element aggregation on vigicrues observations service', async () => {
     const result = await vigicruesObsService.find({
-      query: Object.assign({ $sort: { time: -1 } }, aggregationQuery)
+      query: { $sort: { time: -1 }, ...aggregationQuery }
     })
     expect(result.features.length).toBe(1)
     const feature = result.features[0]
@@ -440,7 +440,7 @@ describe('map:services', () => {
 
   it('performs sorted single time element aggregation on vigicrues observations service', async () => {
     const result = await vigicruesObsService.find({
-      query: Object.assign({ $sort: { time: -1 }, $limit: 1 }, aggregationQuery)
+      query: { $sort: { time: -1 }, $limit: 1, ...aggregationQuery }
     })
     expect(result.features.length).toBe(1)
     const feature = result.features[0]
@@ -454,7 +454,7 @@ describe('map:services', () => {
 
   it('performs custom element aggregation on vigicrues observations service', async () => {
     const result = await vigicruesObsService.find({
-      query: Object.assign({ $sort: { time: -1 }, $limit: 1, $group: { maxH: { $max: '$properties.H' } } }, aggregationQuery)
+      query: { $sort: { time: -1 }, $limit: 1, $group: { maxH: { $max: '$properties.H' } }, ...aggregationQuery }
     })
     expect(result.features.length).toBe(1)
     const feature = result.features[0]
@@ -471,7 +471,7 @@ describe('map:services', () => {
 
   it('performs multiple elements aggregation on vigicrues observations service', async () => {
     const result = await vigicruesObsService.find({
-      query: Object.assign({}, aggregationQuery, { $aggregate: ['H', 'Q'] })
+      query: { ...aggregationQuery, $aggregate: ['H', 'Q'] }
     })
     expect(result.features.length).toBe(1)
     const feature = result.features[0]
@@ -488,7 +488,7 @@ describe('map:services', () => {
 
   it('performs sorted single time multiple elements aggregation on vigicrues observations service', async () => {
     const result = await vigicruesObsService.find({
-      query: Object.assign({ $sort: { time: -1 }, $limit: 1 }, aggregationQuery, { $aggregate: ['H', 'Q'] })
+      query: { $sort: { time: -1 }, $limit: 1, ...aggregationQuery, $aggregate: ['H', 'Q'] }
     })
     expect(result.features.length).toBe(1)
     const feature = result.features[0]
@@ -516,7 +516,7 @@ describe('map:services', () => {
     }
     // Aggregation requires feature ID index to be built so we add some time to do so
     await new Promise(resolve => setTimeout(resolve))
-    const result = await adsbObsService.find({ query: Object.assign({}, aggregationQuery) })
+    const result = await adsbObsService.find({ query: { ...aggregationQuery } })
     expect(result.features.length).toBe(1)
     const feature = result.features[0]
     expect(feature.time).toBeDefined()
@@ -538,7 +538,7 @@ describe('map:services', () => {
     }
     // Aggregation requires feature ID index to be built so we add some time to do so
     await new Promise(resolve => setTimeout(resolve))
-    const result = await adsbObsService.find({ query: Object.assign({}, aggregationQuery) })
+    const result = await adsbObsService.find({ query: { ...aggregationQuery } })
     expect(result.features.length).toBe(2)
     result.features.forEach(feature => {
       expect(feature.time).toBeDefined()
@@ -643,7 +643,7 @@ describe('map:services', () => {
     }
     // Aggregation requires feature ID index to be built so we add some time to do so
     await new Promise(resolve => setTimeout(resolve))
-    const result = await openradiationService.find({ query: Object.assign({}, aggregationQuery) })
+    const result = await openradiationService.find({ query: { ...aggregationQuery } })
     expect(result.features.length).toBe(1)
     result.features.forEach(feature => {
       expect(feature.time).toBeDefined()

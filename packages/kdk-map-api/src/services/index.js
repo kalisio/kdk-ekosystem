@@ -18,7 +18,7 @@ export async function createFeaturesService (options = {}) {
   const app = this
 
   debug('Creating features service with options', options)
-  const service = await app.createService(options.collection, Object.assign({
+  const service = await app.createService(options.collection, {
     modelName: 'features',
     servicesPath,
     modelsPath,
@@ -27,8 +27,9 @@ export async function createFeaturesService (options = {}) {
     // does not seem to be sufficient also require a hook (see https://github.com/feathersjs/feathers/issues/922)
     events: ['features'],
     methods: ['find', 'get', 'create', 'update', 'patch', 'remove', 'heatmap', 'formatGeoJSON'],
-    filters: ['$groupBy', '$group', '$aggregate', '$geoNear', '$near', '$maxDistance', '$search', '$distinct']
-  }, options))
+    filters: ['$groupBy', '$group', '$aggregate', '$geoNear', '$near', '$maxDistance', '$search', '$distinct'],
+    ...options
+  })
   // For compatibility with core hooks that expect service.Model
   service.Model = service.options.Model
   // Ensure the spatial index is ready for tests
@@ -61,15 +62,16 @@ export async function createCatalogService (options = {}) {
   const sublegends = catalogConfig.sublegends
 
   debug('Creating catalog service with options', options)
-  const service = await app.createService('catalog', Object.assign({
+  const service = await app.createService('catalog', {
     servicesPath,
     modelsPath,
     paginate: { default: 1000, max: 1000 },
     categories,
     sublegends,
     featureLabel: ['name', 'label'],
-    filters: ['$groupBy', '$group', '$aggregate', '$geoNear', '$near', '$maxDistance', '$search', '$distinct']
-  }, options))
+    filters: ['$groupBy', '$group', '$aggregate', '$geoNear', '$near', '$maxDistance', '$search', '$distinct'],
+    ...options
+  })
   service.Model = service.options.Model
   return service
 }
@@ -83,12 +85,13 @@ export function removeCatalogService (options = {}) {
 export async function createProjectsService (options = {}) {
   const app = this
   debug('Creating projects service with options', options)
-  const service = await app.createService('projects', Object.assign({
+  const service = await app.createService('projects', {
     servicesPath,
     modelsPath,
     paginate: { default: 20, max: 5000 },
-    filters: ['$groupBy', '$group', '$aggregate', '$geoNear', '$near', '$maxDistance', '$search', '$distinct']
-  }, options))
+    filters: ['$groupBy', '$group', '$aggregate', '$geoNear', '$near', '$maxDistance', '$search', '$distinct'],
+    ...options
+  })
   service.Model = service.options.Model
   return service
 }
@@ -106,19 +109,21 @@ export async function createFeaturesServiceForLayer (layer, context) {
   // Avoid create it twice as we can share services between different layers
   let probeService = (layer.probeService ? app.getService(layer.probeService, context) : null)
   if (layer.probeService && !probeService) {
-    probeService = await createFeaturesService.call(app, Object.assign({
+    probeService = await createFeaturesService.call(app, {
       collection: layer.probeService,
       context,
-      db: app.db.db(layer.dbName)
-    }, _.pick(layer, ['featureLabel', 'simplifyResult', 'skipEvents', 'simplifyEvents'])))
+      db: app.db.db(layer.dbName),
+      ..._.pick(layer, ['featureLabel', 'simplifyResult', 'skipEvents', 'simplifyEvents'])
+    })
   }
   let service = (layer.service ? app.getService(layer.service, context) : null)
   if (layer.service && !service) {
-    service = await createFeaturesService.call(app, Object.assign({
+    service = await createFeaturesService.call(app, {
       collection: layer.service,
       context,
-      db: app.db.db(layer.dbName)
-    }, _.pick(layer, ['ttl', 'featureId', 'featureIdType', 'featureLabel', 'variables', 'simplifyResult', 'skipEvents', 'simplifyEvents'])))
+      db: app.db.db(layer.dbName),
+      ..._.pick(layer, ['ttl', 'featureId', 'featureIdType', 'featureLabel', 'variables', 'simplifyResult', 'skipEvents', 'simplifyEvents'])
+    })
   }
   return service || probeService
 }
@@ -248,12 +253,13 @@ export async function createCatalogFeaturesServices (options = {}) {
 
 export async function createStylesService (options = {}) {
   const app = this
-  const service = await app.createService('styles', Object.assign({
+  const service = await app.createService('styles', {
     servicesPath,
     modelsPath,
     featureLabel: ['name'],
-    filters: ['$groupBy', '$group', '$aggregate', '$geoNear', '$near', '$maxDistance', '$search', '$distinct']
-  }, options))
+    filters: ['$groupBy', '$group', '$aggregate', '$geoNear', '$near', '$maxDistance', '$search', '$distinct'],
+    ...options
+  })
   service.Model = service.options.Model
   return service
 }

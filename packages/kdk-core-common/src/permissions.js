@@ -131,7 +131,7 @@ export function hasServiceAbilities (abilities, service) {
 export function hasResourceAbilities (abilities, operation, resourceType, context, resource) {
   if (!abilities) return false
   // Create a shallow copy adding context and type
-  const object = Object.assign({}, resource)
+  const object = { ...resource }
   object[RESOURCE_TYPE_KEY] = resourceType
   // Add a virtual context to take it into account for object having no link to it
   if (context) object.context = (typeof context === 'object' ? context._id.toString() : context.toString())

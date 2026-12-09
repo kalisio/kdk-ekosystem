@@ -9,7 +9,7 @@ const debug = makeDebug('kdk:storage:service')
 export default function (name, app, options) {
   // Keep track of config, read from the app config key inferred from the service name unless provided,
   // eg. 'storage' for the default storage service or 'weatherDataStorage' for a 'weather-data-storage' service
-  const config = Object.assign({}, app.get(options.configKey || _.camelCase(name)), options)
+  const config = { ...app.get(options.configKey || _.camelCase(name)), ...options }
   // for context we don't need the actual object, just the ID
   if (typeof config.context === 'object') config.context = config.context._id
   // Check for context as prefix

@@ -11,30 +11,33 @@ function fetchAsJson (query, headers = {}) {
 }
 
 export function GetCapabilities (url, searchParams = {}, headers = {}) {
-  const query = buildUrl(url, Object.assign({
+  const query = buildUrl(url, {
     SERVICE: 'WFS',
-    REQUEST: 'GetCapabilities'
-  }, searchParams))
+    REQUEST: 'GetCapabilities',
+    ...searchParams
+  })
   return fetchAsJson(query, headers)
 }
 
 export function DescribeFeatureType (url, version, typeNames, searchParams = {}, headers = {}) {
-  const query = buildUrl(url, Object.assign({
+  const query = buildUrl(url, {
     SERVICE: 'WFS',
     VERSION: version,
     REQUEST: 'DescribeFeatureType',
-    TYPENAMES: typeof typeNames === 'string' ? typeNames : typeNames.join(' ')
-  }, searchParams))
+    TYPENAMES: typeof typeNames === 'string' ? typeNames : typeNames.join(' '),
+    ...searchParams
+  })
   return fetchAsJson(query, headers)
 }
 
 export function GetFeature (url, version, typeNames, searchParams = {}, headers = {}, { xml2json = true } = {}) {
-  const query = buildUrl(url, Object.assign({
+  const query = buildUrl(url, {
     SERVICE: 'WFS',
     VERSION: version,
     REQUEST: 'GetFeature',
-    TYPENAMES: typeof typeNames === 'string' ? typeNames : typeNames.join(' ')
-  }, searchParams))
+    TYPENAMES: typeof typeNames === 'string' ? typeNames : typeNames.join(' '),
+    ...searchParams
+  })
   return xml2json ? fetchAsJson(query, headers) : fetch(query, { redirect: 'follow', headers }).then(response => response.json())
 }
 

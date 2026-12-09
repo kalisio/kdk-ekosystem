@@ -6,7 +6,7 @@ const debug = makeDebug('kdk:push:service')
 export default function (name, app, options) {
   const config = app.get('push')
   debug('Creating push service with config ', config)
-  const service = new Service(Object.assign({ app }, config))
+  const service = new Service({ app, ...config })
 
   return service
 }

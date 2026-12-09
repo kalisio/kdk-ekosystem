@@ -26,7 +26,7 @@ export class TimeBasedGridSource extends DynamicGridSource {
 
     for (const source of config.sources) {
       // use default props and override with current source
-      const item = Object.assign(Object.assign({}, config.default), source)
+      const item = { ...config.default, ...source }
 
       const [key, conf] = extractGridSourceConfig(item)
       const candidate = {
@@ -53,7 +53,7 @@ export class TimeBasedGridSource extends DynamicGridSource {
   }
 
   makeBuildContext (updateCtx) {
-    const ctx = Object.assign({}, updateCtx)
+    const ctx = { ...updateCtx }
 
     // properties already present in the context (eg. provided via the client-only template
     // context) are never recomputed/overwritten here

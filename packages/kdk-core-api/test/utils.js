@@ -6,7 +6,7 @@ const gmail = google.gmail('v1')
 
 export const createMailerStub = (stubConfig) => {
   const emails = []
-  return Object.assign({
+  return {
     send: (mail, callback) => {
       emails.push(mail.data)
       callback(null, true)
@@ -25,8 +25,9 @@ export const createMailerStub = (stubConfig) => {
       }
       return emails.shift()
     },
-    getPendingEmailCount: () => emails.length
-  }, stubConfig)
+    getPendingEmailCount: () => emails.length,
+    ...stubConfig
+  }
 }
 
 export const createGmailClient = (gmailApiConfig) => {

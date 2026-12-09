@@ -16,10 +16,11 @@ function parseVersion (version) {
 }
 
 export function GetCapabilities (url, searchParams = {}, headers = {}) {
-  const query = buildUrl(url, Object.assign({
+  const query = buildUrl(url, {
     SERVICE: 'WMS',
-    REQUEST: 'GetCapabilities'
-  }, searchParams))
+    REQUEST: 'GetCapabilities',
+    ...searchParams
+  })
   return fetchAsJson(query, headers)
 }
 
@@ -28,13 +29,15 @@ export function makeGetLegendGraphic (url, version, layer, style, searchParams =
   if (style) additionalParams.STYLE = style
   if (!version) version = '1.0.0'
   if (parseVersion(version) >= parseVersion('1.3.0')) additionalParams.SLD_VERSION = '1.1.0'
-  return buildUrl(url, Object.assign({
+  return buildUrl(url, {
     SERVICE: 'WMS',
     REQUEST: 'GetLegendGraphic',
     VERSION: version,
     FORMAT: 'image/png',
-    LAYER: layer
-  }, additionalParams, searchParams))
+    LAYER: layer,
+    ...additionalParams,
+    ...searchParams
+  })
 }
 
 export async function discover (url, searchParams = {}, headers = {}, caps = null) {

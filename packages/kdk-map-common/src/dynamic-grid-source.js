@@ -76,7 +76,7 @@ export class DynamicGridSource extends GridSource {
   }
 
   makeBuildContext (updateCtx) {
-    return Object.assign({}, updateCtx)
+    return { ...updateCtx }
   }
 
   shouldSkipUpdate (newContext, oldContext) {
@@ -89,7 +89,7 @@ export class DynamicGridSource extends GridSource {
 
   deriveConfig (ctx, staticProps, dynamicProps) {
     // copy static properties
-    const config = Object.assign({}, staticProps)
+    const config = { ...staticProps }
     // compute dynamic ones
     for (const prop of _.keys(dynamicProps)) {
       const value = dynamicProps[prop](ctx)

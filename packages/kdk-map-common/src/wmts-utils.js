@@ -11,10 +11,11 @@ function fetchAsJson (query, headers = {}) {
 }
 
 export function GetCapabilities (url, headers = {}, searchParams = {}) {
-  const query = buildUrl(url, Object.assign({
+  const query = buildUrl(url, {
     SERVICE: 'WMTS',
-    REQUEST: 'GetCapabilities'
-  }, searchParams))
+    REQUEST: 'GetCapabilities',
+    ...searchParams
+  })
   return fetchAsJson(query, headers)
 }
 
@@ -137,7 +138,7 @@ export function buildLeafletUrl (baseUrl, layer, { version = '', style = '', crs
   }
   const ext = _.get(fmt2ext, format.toLowerCase(), 'png')
   return useKvpEncoding
-    ? buildUrl(baseUrl, Object.assign({
+    ? buildUrl(baseUrl, {
       SERVICE: 'WMTS',
       REQUEST: 'GetTile',
       VERSION: version,
@@ -147,7 +148,8 @@ export function buildLeafletUrl (baseUrl, layer, { version = '', style = '', crs
       TILEMATRIXSET: layer.crs[crs],
       TILEMATRIX: '{z}',
       TILEROW: '{y}',
-      TILECOL: '{x}'
-    }, searchParams))
+      TILECOL: '{x}',
+      ...searchParams
+    })
     : buildUrl(`${baseUrl}/${layer.id}/${style}/${layer.crs[crs]}/{z}/{y}/{x}.${ext}`, searchParams)
 }

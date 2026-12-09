@@ -200,24 +200,27 @@ export function asGeoJson (options = {}) {
         // Item locations are already in GeoJson format
         if ((_.has(item, geometryProperty + '.type') && _.has(item, geometryProperty + '.coordinates')) ||
             (_.has(item, geometryProperty + '.geometry.type') && _.has(item, geometryProperty + '.geometry.coordinates'))) {
-          return Object.assign({
+          return {
             type: 'Feature',
             geometry: _.get(item, geometryProperty + '.geometry', _.get(item, geometryProperty)),
-            properties: {}
-          }, _.omit(item, [geometryProperty]))
+            properties: {},
+            ..._.omit(item, [geometryProperty])
+          }
         } else if (Array.isArray(_.get(item, geometryProperty))) {
-          return Object.assign({
+          return {
             type: 'Feature',
             geometry: { type: 'GeometryCollection', geometries: _.get(item, geometryProperty) },
-            properties: {}
-          }, _.omit(item, [geometryProperty]))
+            properties: {},
+            ..._.omit(item, [geometryProperty])
+          }
         } else {
           // Item locations are not already in GeoJson feature format so we need to convert
-          return Object.assign({
+          return {
             type: 'Feature',
             geometry: (coordinates ? { type: 'Point', coordinates } : null),
-            properties: {}
-          }, _.omit(item, [longitudeProperty, latitudeProperty]))
+            properties: {},
+            ..._.omit(item, [longitudeProperty, latitudeProperty])
+          }
         }
       })
     // Move some data to properties ?
@@ -241,15 +244,17 @@ export function asGeoJson (options = {}) {
     // If we should make it available as a GeoJson feature collection create it
     if (isFeatureCollection && _.get(options, 'asFeatureCollection', true)) {
       // Copy pagination information if any so that client can use it anyway
-      _.set(hook, options.dataPath || 'result', Object.assign({
+      _.set(hook, options.dataPath || 'result', {
         type: 'FeatureCollection',
-        features: results
-      }, pagination)) // If no pagination this merged object will be empty
+        features: results,
+        ...pagination
+      }) // If no pagination this merged object will be empty
     } else if (isPaginated) {
       // Copy pagination information if any so that client can use it anyway
-      _.set(hook, options.dataPath || 'result', Object.assign({
-        data: results
-      }, pagination))
+      _.set(hook, options.dataPath || 'result', {
+        data: results,
+        ...pagination
+      })
     } else {
       _.set(hook, options.dataPath || 'result', isFeatureCollection ? results : results[0])
     }
@@ -395,10 +400,10 @@ export async function aggregateFeaturesQuery (hook) {
         pipeline.push({ $geoNear: query.$geoNear })
       }
       // Find matching features only
-      pipeline.push({ $match: Object.assign({ [prefix + element]: { $exists: true } }, match) })
+      pipeline.push({ $match: { [prefix + element]: { $exists: true }, ...match } })
       // Ensure they are ordered by increasing time by default,
       // most recent forecast and lower level first
-      pipeline.push({ $sort: Object.assign({ time: 1, runTime: -1, level: 1 }, query.$sort) })
+      pipeline.push({ $sort: { time: 1, runTime: -1, level: 1, ...query.$sort } })
       // Keep track of all feature values
       if (singleTime) {
         pipeline.push({ $group: groupBy })
@@ -411,13 +416,13 @@ export async function aggregateFeaturesQuery (hook) {
         }
         pipeline.push({ $replaceRoot: { newRoot: '$feature' } })
       } else {
-        pipeline.push({ $group: Object.assign({ [element]: { $push: '$' + prefix + element } }, groupBy) })
+        pipeline.push({ $group: { [element]: { $push: '$' + prefix + element }, ...groupBy } })
       }
       debug(`Aggregating ${element} element for features`)
       pipeline.forEach(stage => {
         _.forOwn(stage, (value, key) => debug('Stage', key, value))
       })
-      const aggregateElementOptions = Object.assign({}, aggregateOptions)
+      const aggregateElementOptions = { ...aggregateOptions }
       debug('Aggregation options', aggregateElementOptions)
       const elementResults = await collection.aggregate(pipeline, aggregateElementOptions).toArray()
       debug(`Generated ${elementResults.length} feature(s) for ${element} element, picked first two`, elementResults.slice(0, 2))

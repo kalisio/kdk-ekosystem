@@ -56,14 +56,15 @@ export function decorateDistributedService (service) {
 export function createStorageService (options = {}) {
   const app = this
   const { name = 'storage', ...serviceOptions } = options
-  return app.createService(name, Object.assign({
+  return app.createService(name, {
     servicesPath,
     modelsPath,
     modelName: 'storage',
     methods: ['create', 'get', 'find', 'remove', 'createMultipartUpload', 'completeMultipartUpload', 'uploadPart', 'putObject', 'uploadFile', 'downloadFile'],
     events: ['multipart-upload-created', 'multipart-upload-completed', 'part-uploaded', 'object-put'],
-    id: '_id'
-  }, serviceOptions))
+    id: '_id',
+    ...serviceOptions
+  })
 }
 
 export function removeStorageService (options = {}) {
@@ -73,10 +74,11 @@ export function removeStorageService (options = {}) {
 
 export function createMessagesService (options = {}) {
   const app = this
-  return app.createService('messages', Object.assign({
+  return app.createService('messages', {
     servicesPath,
-    modelsPath
-  }, options))
+    modelsPath,
+    ...options
+  })
 }
 
 export function removeMessagesService (options = {}) {
@@ -86,10 +88,11 @@ export function removeMessagesService (options = {}) {
 
 export function createConfigurationsService (options = {}) {
   const app = this
-  return app.createService('configurations', Object.assign({
+  return app.createService('configurations', {
     servicesPath,
-    modelsPath
-  }, options))
+    modelsPath,
+    ...options
+  })
 }
 
 export async function createDefaultConfigurations (context) {
@@ -117,9 +120,10 @@ export function removeConfigurationsService (options = {}) {
 export function createDatabasesService (options = {}) {
   const app = this
 
-  return app.createService('databases', Object.assign({
-    servicesPath
-  }, options))
+  return app.createService('databases', {
+    servicesPath,
+    ...options
+  })
 }
 
 export function removeDatabasesService (options = {}) {
@@ -129,10 +133,11 @@ export function removeDatabasesService (options = {}) {
 
 export function createTagsService (options = {}) {
   const app = this
-  return app.createService('tags', Object.assign({
+  return app.createService('tags', {
     servicesPath,
-    modelsPath
-  }, options))
+    modelsPath,
+    ...options
+  })
 }
 
 export async function createDefaultTags (context) {

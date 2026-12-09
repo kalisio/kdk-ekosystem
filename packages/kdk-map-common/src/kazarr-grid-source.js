@@ -162,14 +162,16 @@ export class KazarrGridSource extends GridSource {
       // Resample about one mesh point per native data cell covered by the tile at the current zoom level,
       // so we neither use a finer mesh than the data actually supports nor a coarser one than the screen can show.
       : { mesh_tile_size: this.computeMeshTileSize(reqMaxLat - reqMinLat, reqMaxLon - reqMinLon, resolution), interp_spatial_method: 'linear' }
-    const parameters = Object.assign({
+    const parameters = {
       variable: this.config.variable,
       lon_min: reqMinLon,
       lon_max: reqMaxLon,
       lat_min: reqMinLat,
       lat_max: reqMaxLat,
-      format: 'mesh'
-    }, resampling, this.config.additional)
+      format: 'mesh',
+      ...resampling,
+      ...this.config.additional
+    }
     let queryParams = ''
     for (const [key, value] of Object.entries(parameters)) { queryParams += _.isEmpty(queryParams) ? `${key}=${value}` : `&${key}=${value}` }
 
@@ -255,7 +257,7 @@ export class KazarrGridSource extends GridSource {
 
     const variables = (options.variables && options.variables.length) ? options.variables : [this.config.variable]
     // probes takes a single 'variable' or a repeated 'variables' list, but not both
-    const parameters = Object.assign({ format: 'geojson' }, this.config.additional, variables.length === 1 ? { variable: variables[0] } : { variables })
+    const parameters = { format: 'geojson', ...this.config.additional, ...(variables.length === 1 ? { variable: variables[0] } : { variables }) }
     let queryParams = ''
     for (const [key, value] of Object.entries(parameters)) {
       const entries = Array.isArray(value) ? value : [value]
@@ -295,7 +297,7 @@ export class KazarrGridSource extends GridSource {
     const thresholds = _.castArray(_.get(options, 'thresholds', []))
     const thresholdsMode = _.get(options, 'thresholdsMode', 'absolute')
     // kazarr takes care of [0, 360] datasets and bounding boxes crossing the antimeridian itself
-    const parameters = Object.assign({
+    const parameters = {
       variable: this.config.variable,
       thresholds,
       thresholds_mode: thresholdsMode,
@@ -303,8 +305,9 @@ export class KazarrGridSource extends GridSource {
       lon_max: bbox[3],
       lat_min: bbox[0],
       lat_max: bbox[2],
-      format: 'geojson'
-    }, this.config.additional)
+      format: 'geojson',
+      ...this.config.additional
+    }
     let queryParams = ''
     for (const [key, value] of Object.entries(parameters)) {
       const entries = Array.isArray(value) ? value : [value]

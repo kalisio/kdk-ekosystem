@@ -193,7 +193,7 @@ export async function authorise (hook) {
       // If no user we allow for a stateless token with permissions inside, e.g.
       // token targeting API gateway (sub = keyId) or app used through iframe (appId = keyId)
       if (!subject && subjectId) {
-        subject = Object.assign({ _id: subjectId }, payload)
+        subject = { _id: subjectId, ...payload }
       } else if (subject) { // Otherwise we allow to "extend" user abilities by providing additional information in the token
         subject = Object.assign(subject, _.omit(payload, ['aud', 'iss', 'exp', 'sub', 'iat', 'jti', 'nbf']))
       }
@@ -249,7 +249,7 @@ export async function authorise (hook) {
       // In this case (single get/update/patch/remove) we need to fetch the item first
       // Avoid sending provider to internal call as it might raises some issues with hooks relying on it otherwise
       const { provider, ...paramsWithoutProvider } = hook.params
-      const params = Object.assign({ checkAuthorisation: false }, paramsWithoutProvider)
+      const params = { checkAuthorisation: false, ...paramsWithoutProvider }
       // Take care we might have additional query parameters to be "catched" by before hooks,
       // however at this stage these query parameters might cause get to fail
       _.unset(params, 'query')

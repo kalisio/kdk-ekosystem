@@ -88,7 +88,7 @@ export function enforcePasswordPolicy (options = {}) {
           translation: {
             key: 'WEAK_PASSWORD',
             keys: result.map(rule => 'WEAK_PASSWORD_' + rule.toUpperCase()),
-            params: Object.assign({ failedRules: result }, _.omit(validator.options, ['prohibited']))
+            params: { failedRules: result, ..._.omit(validator.options, ['prohibited']) }
           }
         })
       }

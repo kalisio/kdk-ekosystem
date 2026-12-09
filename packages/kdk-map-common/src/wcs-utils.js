@@ -11,25 +11,27 @@ export function fetchAsJson (query, headers = {}) {
 }
 
 export async function GetCapabilities (url, searchParams = {}, headers = {}) {
-  const query = buildUrl(url, Object.assign({
+  const query = buildUrl(url, {
     SERVICE: 'WCS',
-    REQUEST: 'GetCapabilities'
-  }, searchParams))
+    REQUEST: 'GetCapabilities',
+    ...searchParams
+  })
   return fetchAsJson(query, headers)
 }
 
 export async function DescribeCoverage (url, version, coverage, searchParams = {}, headers = {}) {
-  const query = buildUrl(url, Object.assign({
+  const query = buildUrl(url, {
     SERVICE: 'WCS',
     VERSION: version,
     REQUEST: 'DescribeCoverage',
-    COVERAGE: coverage
-  }, searchParams))
+    COVERAGE: coverage,
+    ...searchParams
+  })
   return fetchAsJson(query, headers)
 }
 
 export async function GetCoverage (abort, url, version, coverage, format, bbox, width, height, searchParams = {}, headers = {}) {
-  const query = buildUrl(url, Object.assign({
+  const query = buildUrl(url, {
     SERVICE: 'WCS',
     VERSION: version,
     REQUEST: 'GetCoverage',
@@ -38,8 +40,9 @@ export async function GetCoverage (abort, url, version, coverage, format, bbox, 
     BBOX: `${bbox.join(',')}`,
     WIDTH: width,
     HEIGHT: height,
-    FORMAT: format
-  }, searchParams))
+    FORMAT: format,
+    ...searchParams
+  })
   return fetch(query, { method: 'get', signal: abort, headers })
   // using a Blob is problematic with node.js since there's no support for it
   // instead use an ArrayBuffer
