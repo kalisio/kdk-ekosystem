@@ -1,9 +1,37 @@
+// @vitest-environment node
+
+import 'fake-indexeddb/auto'
+import { IDBFactory } from 'fake-indexeddb'
 import { LocalCache } from '../../src/storage/local-cache.js'
 
-// Requires Vitest browser mode: Cache Storage, Web Locks and IndexedDB do not exist in Node
-const PREFIX = 'local-cache-test-'
 const TILE_URL = 'https://example.org/tiles/1.png'
 const FILE_URL = 'https://example.org/data/file.pmtiles'
+
+// Keep the cache isolated per test and clone responses like Cache Storage does.
+const createCacheStorage = () => {
+  const caches = new Map()
+  return {
+    async open (name) {
+      if (!caches.has(name)) {
+        const entries = new Map()
+        caches.set(name, {
+          async put (url, response) {
+            if (response.status === 206 || response.headers.get('vary') === '*') {
+              throw new TypeError('Response cannot be stored')
+            }
+            entries.set(url, response.clone())
+          },
+          async match (url) { return entries.get(url)?.clone() },
+          async delete (url) { return entries.delete(url) }
+        })
+      }
+      return caches.get(name)
+    },
+    async match (url, { cacheName }) { return caches.get(cacheName)?.match(url) },
+    async has (name) { return caches.has(name) },
+    async delete (name) { return caches.delete(name) }
+  }
+}
 
 // Fake request() operator, fetch() resolves with what respond() returns, possibly a pending promise
 const createFakeRequest = (url, respond = () => new Response('content')) => {
@@ -29,21 +57,31 @@ const createRangeResponse = (start, end) => new Response(`bytes ${start}-${end}`
   }
 })
 
-describe.skip('LocalCache', () => {
-  let cacheName
-  beforeAll(() => {
-    // Reuse one pair of databases per suite; idb-keyval keeps database connections open
-    LocalCache.initialize(`${PREFIX}${crypto.randomUUID()}`)
-  })
+describe('LocalCache', () => {
+  const cacheName = 'tiles'
+
   beforeEach(() => {
-    cacheName = `${PREFIX}${crypto.randomUUID()}`
+    vi.stubGlobal('indexedDB', new IDBFactory())
+    vi.stubGlobal('caches', createCacheStorage())
+    LocalCache.initialize()
   })
-  afterEach(async () => {
-    // Remove references as well as physical caches, without touching other browser tests
-    await LocalCache.removeCache(cacheName)
-    await LocalCache.removeCache(`${cacheName}-other`)
-    await LocalCache.removeItem('item')
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
+
+  describe('initialization', () => {
+    it('requires Cache Storage', () => {
+      vi.stubGlobal('caches', undefined)
+      expect(() => LocalCache.initialize()).toThrow('LocalCache requires the Cache Storage API')
+    })
+    it('requires Web Locks', () => {
+      vi.stubGlobal('navigator', {})
+      expect(() => LocalCache.initialize()).toThrow('LocalCache requires the Web Locks API')
+    })
+  })
+
   describe('items', () => {
     it('returns null for a missing item', async () => {
       expect(await LocalCache.getItem('missing')).toBeNull()
@@ -57,6 +95,12 @@ describe.skip('LocalCache', () => {
     it('keeps structured-cloneable types', async () => {
       await LocalCache.setItem('item', { date: new Date(0) })
       expect((await LocalCache.getItem('item')).date).toBeInstanceOf(Date)
+    })
+    it('propagates storage errors other than DataCloneError', async () => {
+      const error = new DOMException('Storage is full', 'QuotaExceededError')
+      const set = vi.spyOn(LocalCache.getStorage(), 'set').mockRejectedValue(error)
+      await expect(LocalCache.setItem('item', { value: 1 })).rejects.toBe(error)
+      expect(set).toHaveBeenCalledTimes(1)
     })
     it('stores proxied items as plain JSON data', async () => {
       await LocalCache.setItem('item', new Proxy({ value: 1 }, {}))
@@ -73,10 +117,9 @@ describe.skip('LocalCache', () => {
       expect(await LocalCache.has(cacheName, TILE_URL)).toBe(true)
     })
     it('identifies a resource by its canonical key', async () => {
-      const url = `${location.origin}/tiles/1.png`
-      await LocalCache.set(cacheName, '/tiles/1.png', createFakeRequest(url))
-      await LocalCache.set(cacheName, `${url}#fragment`, createFakeRequest(url))
-      expect(await LocalCache.getCount(cacheName, url)).toBe(2)
+      await LocalCache.set(cacheName, 'https://EXAMPLE.org:443/data/../tiles/1.png', createFakeRequest(TILE_URL))
+      await LocalCache.set(cacheName, `${TILE_URL}#fragment`, createFakeRequest(TILE_URL))
+      expect(await LocalCache.getCount(cacheName, TILE_URL)).toBe(2)
     })
     it('accepts Request objects as resource keys', async () => {
       await LocalCache.set(cacheName, new Request(`${TILE_URL}#first`), createFakeRequest(TILE_URL))
@@ -124,6 +167,15 @@ describe.skip('LocalCache', () => {
       expect(await LocalCache.set(cacheName, TILE_URL, request)).toBe(false)
       expect(await LocalCache.getCount(cacheName, TILE_URL)).toBeNull()
       expect(await caches.match(TILE_URL, { cacheName })).toBeUndefined()
+    })
+    it('accepts opaque responses even though their status cannot be inspected', async () => {
+      const response = Response.error()
+      vi.spyOn(response, 'type', 'get').mockReturnValue('opaque')
+      const request = createFakeRequest(TILE_URL, () => response)
+
+      expect(await LocalCache.set(cacheName, TILE_URL, request)).toBe(true)
+      expect(await LocalCache.getCount(cacheName, TILE_URL)).toBe(1)
+      expect(await LocalCache.has(cacheName, TILE_URL)).toBe(true)
     })
     it('forwards fetch options to the request operator', async () => {
       const request = createFakeRequest(FILE_URL)
