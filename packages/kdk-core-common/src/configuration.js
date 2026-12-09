@@ -97,8 +97,11 @@ export function resolveKeycloak () {
 export function resolveS3 (options = {}) {
   assert.that(options, is.plainObject, 'S3 options must be a plain object')
   const endpoint = process.env.S3_ENDPOINT ?? options.endpoint
+  const bucket = process.env.S3_BUCKET ?? options.bucket
+  const cspEndpoint = endpoint && bucket ? new URL(endpoint) : undefined
+  if (cspEndpoint) cspEndpoint.hostname = `${bucket}.${cspEndpoint.hostname}`
   return {
-    s3Client: {
+    client: {
       credentials: {
         accessKeyId: process.env.S3_ACCESS_KEY ?? process.env.S3_ACCESS_KEY_ID ?? options.accessKeyId,
         secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? options.secretAccessKey
@@ -107,12 +110,8 @@ export function resolveS3 (options = {}) {
       region: process.env.S3_REGION ?? options.region,
       signatureVersion: options.signatureVersion ?? 'v4'
     },
-    bucket: process.env.S3_BUCKET ?? options.bucket,
-    csp: endpoint
-      ? {
-          connectSrc: [new URL(endpoint).origin]
-        }
-      : {}
+    bucket,
+    csp: cspEndpoint ? { connectSrc: [cspEndpoint.origin] } : {}
   }
 }
 
