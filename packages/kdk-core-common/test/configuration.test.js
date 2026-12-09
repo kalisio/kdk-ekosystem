@@ -4,7 +4,7 @@ import { promisify } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import {
-  resolveEnvironment, resolvePorts, resolveDomain, resolveKeycloak, resolveApi
+  resolveEnvironment, resolvePorts, resolveDomain, resolveKeycloak, resolveApi, resolveS3
 } from '@kalisio/kdk-core-common/configuration'
 import * as main from '@kalisio/kdk-core-common'
 import pkg from '../package.json'
@@ -16,7 +16,8 @@ vi.mock('node:fs', async importOriginal => ({
 }))
 
 beforeEach(() => {
-  for (const key of ['NODE_ENV', 'PORT', 'HTTPS_PORT', 'CLIENT_PORT', 'HTTPS_CLIENT_PORT', 'SUBDOMAIN', 'HOST', 'HOSTNAME', 'KEYCLOAK_URL', 'KEYCLOAK_REALM']) {
+  for (const key of ['NODE_ENV', 'PORT', 'HTTPS_PORT', 'CLIENT_PORT', 'HTTPS_CLIENT_PORT', 'SUBDOMAIN', 'HOST', 'HOSTNAME', 'KEYCLOAK_URL', 'KEYCLOAK_REALM',
+    'S3_ENDPOINT', 'S3_BUCKET', 'S3_PREFIX', 'S3_ACCESS_KEY', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_REGION']) {
     vi.stubEnv(key, undefined)
   }
   vi.mocked(existsSync).mockReturnValue(false)
@@ -54,17 +55,17 @@ describe('resolveEnvironment', () => {
 
 describe('resolvePorts', () => {
   it('uses the KDK defaults', () => {
-    expect(resolvePorts()).toEqual({ serverPort: 8081, clientPort: 8080 })
+    expect(resolvePorts()).toEqual({ server: 8081, client: 8080 })
   })
   it('accepts option defaults and prefers environment variables', () => {
     const options = Object.freeze({ serverPort: 9001, clientPort: 9000 })
-    expect(resolvePorts(options)).toEqual(options)
+    expect(resolvePorts(options)).toEqual({ server: 9001, client: 9000 })
     vi.stubEnv('HTTPS_PORT', '9443')
     vi.stubEnv('HTTPS_CLIENT_PORT', '8443')
-    expect(resolvePorts(options)).toEqual({ serverPort: 9443, clientPort: 8443 })
+    expect(resolvePorts(options)).toEqual({ server: 9443, client: 8443 })
     vi.stubEnv('PORT', '65535')
     vi.stubEnv('CLIENT_PORT', '1')
-    expect(resolvePorts(options)).toEqual({ serverPort: 65535, clientPort: 1 })
+    expect(resolvePorts(options)).toEqual({ server: 65535, client: 1 })
   })
   it.each(['', 'abc', '8080.5', '65536', '0', '-1', 'Infinity'])('rejects invalid PORT %j in production', value => {
     vi.stubEnv('NODE_ENV', 'production')
@@ -74,7 +75,7 @@ describe('resolvePorts', () => {
   })
   it('rejects invalid CLIENT_PORT and invalid defaults', () => {
     expect(() => resolvePorts({ serverPort: 9000.5 })).toThrow(/PORT/)
-    expect(resolvePorts({ serverPort: '09001', clientPort: null })).toEqual({ serverPort: 9001, clientPort: 8080 })
+    expect(resolvePorts({ serverPort: '09001', clientPort: null })).toEqual({ server: 9001, client: 8080 })
     expect(() => resolvePorts({ clientPort: false })).toThrow(/CLIENT_PORT/)
     vi.stubEnv('CLIENT_PORT', 'oops')
     expect(() => resolvePorts({ clientPort: 9000 })).toThrow(/CLIENT_PORT/)
@@ -152,21 +153,58 @@ describe('resolveKeycloak', () => {
 
 describe('resolveApi', () => {
   it('defaults to /api', () => {
-    expect(resolveApi()).toEqual({ apiPrefix: '/api' })
+    expect(resolveApi()).toEqual({ prefix: '/api' })
   })
   it('accepts the root API path and rejects invalid prefixes', () => {
-    expect(resolveApi({ apiPrefix: '' }).apiPrefix).toBe('')
-    expect(resolveApi({ apiPrefix: '/v2' }).apiPrefix).toBe('/v2')
-    expect(() => resolveApi({ apiPrefix: 'v2' })).toThrow(/apiPrefix/)
-    expect(() => resolveApi({ apiPrefix: 1 })).toThrow(/apiPrefix/)
+    expect(resolveApi({ prefix: '' }).prefix).toBe('')
+    expect(resolveApi({ prefix: '/v2' }).prefix).toBe('/v2')
+    expect(() => resolveApi({ prefix: 'v2' })).toThrow(/prefix/)
+    expect(() => resolveApi({ prefix: 1 })).toThrow(/prefix/)
     expect(() => resolveApi(null)).toThrow(/options/)
   })
 })
+describe('resolveS3', () => {
+  it('returns service options and the bucket origin', () => {
+    vi.stubEnv('S3_ENDPOINT', 'https://storage.example.com:9443/path')
+    vi.stubEnv('S3_BUCKET', 'assets')
+    vi.stubEnv('S3_ACCESS_KEY_ID', 'env-key')
+    const origin = 'https://assets.storage.example.com:9443'
+
+    expect(resolveS3({
+      endpoint: 'https://fallback.example.com',
+      bucket: 'fallback',
+      prefix: 'uploads',
+      region: 'eu-west-1',
+      accessKeyId: 'option-key',
+      secretAccessKey: 'option-secret'
+    })).toEqual({
+      options: {
+        s3Client: {
+          credentials: { accessKeyId: 'env-key', secretAccessKey: 'option-secret' },
+          endpoint: 'https://storage.example.com:9443/path',
+          region: 'eu-west-1',
+          signatureVersion: 'v4'
+        },
+        bucket: 'assets',
+        prefix: 'uploads'
+      },
+      origin
+    })
+  })
+
+  it.each([{ endpoint: 'https://storage.example.com' }, { bucket: 'assets' }])(
+    'returns an undefined origin when the endpoint or bucket is missing (%j)',
+    options => {
+      expect(resolveS3(options)).toHaveProperty('origin', undefined)
+    }
+  )
+})
+
 it('validates only the requested section', () => {
   vi.stubEnv('PORT', 'invalid')
   vi.stubEnv('KEYCLOAK_URL', 'invalid')
   expect(resolveEnvironment().environment).toBe('production')
-  expect(resolveApi().apiPrefix).toBe('/api')
+  expect(resolveApi().prefix).toBe('/api')
   vi.stubEnv('KEYCLOAK_URL', 'http://localhost:8082')
   vi.stubEnv('KEYCLOAK_REALM', 'main')
   expect(resolveKeycloak().issuer).toBe('http://localhost:8082/realms/main')
@@ -211,8 +249,8 @@ it.each(['module', 'commonjs'])('loads the configuration in native Node.js using
       'resolveApi', 'resolveDomain', 'resolveEnvironment', 'resolveKeycloak',
       'resolvePorts', 'resolveS3', 'resolveWebPush'
     ])
-    assert.deepEqual(api.resolveApi(), { apiPrefix: '/api' })
-    assert.deepEqual(api.resolvePorts(), { serverPort: 9001, clientPort: 9000 })
+    assert.deepEqual(api.resolveApi(), { prefix: '/api' })
+    assert.deepEqual(api.resolvePorts(), { server: 9001, client: 9000 })
     process.env.NODE_ENV = 'development'
     assert.equal(api.resolveEnvironment().isDevelopment, true)
     assert.equal(api.resolveDomain({ name: 'app' }).domain, 'http://localhost:9000')

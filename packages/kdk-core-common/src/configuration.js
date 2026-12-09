@@ -52,8 +52,8 @@ export function resolveDomain (options) {
     const host = `${process.env.HOST || process.env.HOSTNAME || options.name}.${subdomain}`
     return { host, domain: `https://${host}`, protocol: 'https' }
   }
-  const { clientPort, serverPort } = resolvePorts(options)
-  const port = isDevelopment() ? clientPort : serverPort
+  const { client, server } = resolvePorts(options)
+  const port = isDevelopment() ? client : server
   return { host: 'localhost', domain: `http://localhost:${port}`, protocol: 'http' }
 }
 
@@ -96,8 +96,8 @@ export function resolveS3 (options = {}) {
   const endpoint = process.env.S3_ENDPOINT ?? options.endpoint
   const bucket = process.env.S3_BUCKET ?? options.bucket
   const prefix = process.env.S3_PREFIX ?? options.prefix
-  const cspEndpoint = endpoint && bucket ? new URL(endpoint) : undefined
-  if (cspEndpoint) cspEndpoint.hostname = `${bucket}.${cspEndpoint.hostname}`
+  const bucketEndpoint = endpoint && bucket ? new URL(endpoint) : undefined
+  if (bucketEndpoint) bucketEndpoint.hostname = `${bucket}.${bucketEndpoint.hostname}`
   return {
     options: {
       s3Client: {
@@ -112,10 +112,7 @@ export function resolveS3 (options = {}) {
       bucket,
       prefix
     },
-    csp: {
-      connectSrc: cspEndpoint ? [cspEndpoint.origin] : [],
-      frameSrc: cspEndpoint ? [cspEndpoint.origin] : []
-    }
+    origin: bucketEndpoint?.origin
   }
 }
 
