@@ -1,4 +1,4 @@
-import { LocalCache } from '../../src/utilities/local-cache.js'
+import { LocalCache } from '../../src/storage/local-cache.js'
 
 // Requires Vitest browser mode: Cache Storage, Web Locks and IndexedDB do not exist in Node
 const PREFIX = 'local-cache-test-'

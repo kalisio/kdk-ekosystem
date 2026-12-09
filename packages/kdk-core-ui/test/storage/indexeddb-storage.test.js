@@ -27,7 +27,7 @@ beforeEach(async () => {
   vi.clearAllMocks()
   vi.resetModules()
   globalThis.indexedDB = new IDBFactory()
-  ;({ IndexedDBStorage: storage } = await import('../../src/utilities/indexeddb-storage.js'))
+  ;({ IndexedDBStorage: storage } = await import('../../src/storage/indexeddb-storage.js'))
 })
 
 describe('IndexedDBStorage', () => {

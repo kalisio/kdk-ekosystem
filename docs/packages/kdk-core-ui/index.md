@@ -9,7 +9,7 @@ _Kalisio Development Kit Core UI Package_
 
 ## Overview
 
-_TODO_
+The package provides browser [storage](./storage.md) and [internationalization](#internationalization).
 
 ## Installation
 
