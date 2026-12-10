@@ -118,9 +118,16 @@ describe('resolveDomain', () => {
 })
 
 describe('resolveKeycloak', () => {
-  it.each([undefined, '', ' ', 'not-a-url', 'ftp://example.com', 'https:///example.com',
+  it.each([undefined, ''])('resolves no endpoint when KEYCLOAK_URL is not set %j', value => {
+    vi.stubEnv('KEYCLOAK_URL', value)
+    vi.stubEnv('KEYCLOAK_REALM', 'main')
+    expect(resolveKeycloak()).toEqual({})
+    vi.stubEnv('KEYCLOAK_REALM', undefined)
+    expect(resolveKeycloak()).toEqual({})
+  })
+  it.each([' ', 'not-a-url', 'ftp://example.com', 'https:///example.com',
     'https://user:pass@example.com', 'https://:pass@example.com', 'https://example.com:bad', 'https://example.com?', 'https://example.com#fragment'
-  ])('rejects invalid or missing KEYCLOAK_URL %j', value => {
+  ])('rejects invalid KEYCLOAK_URL %j', value => {
     vi.stubEnv('KEYCLOAK_URL', value)
     vi.stubEnv('KEYCLOAK_REALM', 'main')
     expect(() => resolveKeycloak()).toThrow(/KEYCLOAK_URL/)

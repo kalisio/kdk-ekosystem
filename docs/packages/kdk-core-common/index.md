@@ -33,7 +33,7 @@ const { host, domain } = resolveDomain({ name: 'c3x-web' })
 
 ### `resolveKeycloak()`
 
-Reads the required `KEYCLOAK_URL` and `KEYCLOAK_REALM` variables with no options or defaults. The URL must be absolute HTTP(S), without credentials, whitespace, backslashes, a query, or a fragment. A base path such as `/auth` is supported. The realm must be a non-empty URL path segment without whitespace, percent escapes, query or fragment delimiters, or path traversal segments. Invalid configuration throws a `TypeError` in every environment.
+Reads the `KEYCLOAK_URL` and `KEYCLOAK_REALM` variables with no options or defaults. Keycloak is optional: when `KEYCLOAK_URL` is unset or empty, the function returns an empty object, so every property below is `undefined`. Otherwise both variables are required. The URL must be absolute HTTP(S), without credentials, whitespace, backslashes, a query, or a fragment. A base path such as `/auth` is supported. The realm must be a non-empty URL path segment without whitespace, percent escapes, query or fragment delimiters, or path traversal segments. Invalid configuration throws a `TypeError` in every environment.
 
 | Property | Value |
 | --- | --- |

@@ -67,6 +67,7 @@ export function resolveApi (options = {}) {
 
 export function resolveKeycloak () {
   const rawUrl = process.env.KEYCLOAK_URL
+  if (rawUrl === undefined || rawUrl === '') return {}
   const realm = process.env.KEYCLOAK_REALM
   ensure.that(rawUrl, value => /^https?:\/\/[^/]/i.test(value) && is.url(value, ['http:', 'https:']),
     'KEYCLOAK_URL must be an absolute HTTP(S) URL')
