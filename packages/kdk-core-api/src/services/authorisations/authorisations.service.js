@@ -84,7 +84,7 @@ export default {
 
   setup (app) {
     const config = app.get('authorisation')
-    if (config && config.cache) {
+    if (config?.cache) {
       this.cacheConfig = config.cache
       // Store abilities of the N most active users in LRU cache (defaults to 1000)
       const max = this.cacheConfig.maxUsers || 1000
@@ -103,7 +103,7 @@ export default {
     let cacheKey
     // Compute cache key based on provided function or user ID
     if (typeof this.cacheConfig.key === 'function') cacheKey = this.cacheConfig.key(subject)
-    if (!cacheKey && subject && subject._id) cacheKey = subject._id.toString()
+    if (!cacheKey && subject?._id) cacheKey = subject._id.toString()
     return cacheKey || ANONYMOUS_USER
   },
 

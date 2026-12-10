@@ -61,7 +61,7 @@ export function defineUserAbilities (subject, can, cannot) {
   // Allow tag management
   can('service', 'tags')
   can('read', 'tags')
-  if (subject && subject._id) {
+  if (subject?._id) {
     // Read user profiles for authorizing
     can('read', 'users')
     // Update user profile and destroy it

@@ -59,9 +59,10 @@ export async function discover (url, searchParams = {}, headers = {}, caps = nul
     out.availableLayers[id] = { id, display, description }
 
     // extent
-    if (layer.WGS84BoundingBox && layer.WGS84BoundingBox[0] !== '') {
-      const loco = layer.WGS84BoundingBox[0].LowerCorner[0].split(' ')
-      const upco = layer.WGS84BoundingBox[0].UpperCorner[0].split(' ')
+    const boundingBox = layer.WGS84BoundingBox?.[0]
+    if (boundingBox) {
+      const loco = boundingBox.LowerCorner[0].split(' ')
+      const upco = boundingBox.UpperCorner[0].split(' ')
       if (loco.length === 2 && upco.length === 2) {
         const west = parseFloat(loco[0])
         const east = parseFloat(upco[0])

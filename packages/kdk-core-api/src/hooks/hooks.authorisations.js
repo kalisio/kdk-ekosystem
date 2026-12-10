@@ -95,7 +95,7 @@ export function preventEscalation (hook) {
     // Then the target resource
     const resource = _.find(scope, resource => resource._id && (resource._id.toString() === params.resource._id.toString()))
     // Then user permission level
-    const permissions = (resource ? resource.permissions : undefined)
+    const permissions = resource?.permissions
     const role = (permissions ? Roles[permissions] : undefined)
     if (_.isUndefined(role)) {
       debug('Role for authorisation not found on user for scope ' + scopeName)
@@ -112,7 +112,7 @@ export function preventEscalation (hook) {
     const subjects = params.subjects.filter(subject => {
       const subjectScope = _.get(subject, scopeName, [])
       const subjectResource = _.find(subjectScope, resource => resource._id && (resource._id.toString() === params.resource._id.toString()))
-      const subjectPermissions = (subjectResource ? subjectResource.permissions : undefined)
+      const subjectPermissions = subjectResource?.permissions
       const subjectRole = (subjectPermissions ? Roles[subjectPermissions] : undefined)
       const hasRole = !_.isUndefined(subjectRole)
       if (hook.method === 'create') {
@@ -283,7 +283,7 @@ export function updateAbilities (options = {}) {
     const authorisationService = app.getService('authorisations')
     let subject = (options.subjectAsItem ? getItems(hook) : params.user)
     // Specific case of authentication result
-    if (subject && subject.user) subject = subject.user
+    if (subject?.user) subject = subject.user
     // We might not have all information required eg on patch to compute new abilities,
     // in this case we have to fetch the whole subject
     if (options.fetchSubject) {

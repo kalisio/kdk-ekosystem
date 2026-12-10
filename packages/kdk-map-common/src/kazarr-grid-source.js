@@ -255,7 +255,7 @@ export class KazarrGridSource extends GridSource {
   async probe (abort, pointsCollection, options = {}) {
     if (!this.usable || !pointsCollection || !pointsCollection.features || pointsCollection.features.length === 0) { return null }
 
-    const variables = (options.variables && options.variables.length) ? options.variables : [this.config.variable]
+    const variables = options.variables?.length ? options.variables : [this.config.variable]
     // probes takes a single 'variable' or a repeated 'variables' list, but not both
     const parameters = { format: 'geojson', ...this.config.additional, ...(variables.length === 1 ? { variable: variables[0] } : { variables }) }
     let queryParams = ''

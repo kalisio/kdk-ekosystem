@@ -23,7 +23,7 @@ export class Authentication extends AuthenticationService {
     // Params can override defaults
     if (params.payload) {
       return params.payload
-    } else if (authResult.authentication && authResult.authentication.payload) {
+    } else if (authResult.authentication?.payload) {
       // Avoid conflicting with default token options added when generating a new token
       return _.omit(authResult.authentication.payload, ['aud', 'iss', 'exp', 'sub', 'iat', 'jti', 'nbf'])
     } else {
@@ -238,7 +238,7 @@ export default function auth (app) {
   app.configure(oauth())
 
   const limiter = config.limiter
-  if (limiter && limiter.http) {
+  if (limiter?.http) {
     app.use(config.path, new HttpLimiter(limiter.http))
   }
 

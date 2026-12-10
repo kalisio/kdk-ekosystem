@@ -26,7 +26,7 @@ export function marshallComparisonQuery (hook) {
 
 export function marshallSortQuery (hook) {
   const query = hook.params.query
-  if (query && query.$sort) {
+  if (query?.$sort) {
     // Complex queries might have nested objects so we call a recursive function to handle this
     marshallNumberFields(query.$sort)
   }
@@ -262,7 +262,7 @@ export function toDiacriticRegex (object) {
     _.forOwn(object, (value, key) => {
       if (!value) return
       // Check if applicable
-      if (value.$regex && !value.$regex.diacritic && value.$regex.source && !value.$diacriticSensitive) {
+      if (value.$regex?.source && !value.$regex.diacritic && !value.$diacriticSensitive) {
         // Take care to support as well case sensitivity by keeping flags
         value.$regex = new RegExp(string.makeDiacriticPattern(value.$regex.source), value.$regex.flags)
         // Custom internal property to make the hook reentrant

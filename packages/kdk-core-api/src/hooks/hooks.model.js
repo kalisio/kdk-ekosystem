@@ -234,7 +234,7 @@ export function checkUnique (options = {}) {
   return async (hook) => {
     if (hook.app) {
       const serviceConfig = hook.app.get(hook.service.name)
-      if (serviceConfig && serviceConfig.checkUnique) options = serviceConfig.checkUnique
+      if (serviceConfig?.checkUnique) options = serviceConfig.checkUnique
     }
     const service = (options.service ? hook.app.getService(options.service) : hook.service)
     const field = options.field || 'name'

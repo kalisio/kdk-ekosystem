@@ -33,7 +33,7 @@ export async function createFeaturesService (options = {}) {
   // For compatibility with core hooks that expect service.Model
   service.Model = service.options.Model
   // Ensure the spatial index is ready for tests
-  if (service.Model && typeof service.Model.createIndex === 'function') {
+  if (typeof service.Model?.createIndex === 'function') {
     await service.Model.createIndex({ geometry: '2dsphere' })
   }
   // As a features service can be created dynamically register default permissions for it
@@ -145,7 +145,7 @@ export async function removeFeaturesServiceForLayer (layer, context) {
 export async function createFeaturesForLayer (features, layer, options = {}) {
   const app = this
   const featuresService = app.getService(layer.service, options.context)
-  if (options && options.filter) features = await options.filter(features, layer, app)
+  if (options?.filter) features = await options.filter(features, layer, app)
   // User-defined layers requires layer ID
   if (layer.service === 'features') {
     features.forEach(feature => {
@@ -165,7 +165,7 @@ export async function createDefaultCatalogLayers (options = {}) {
   const catalogService = app.getService('catalog', options.context)
   const catalog = app.get('catalog')
 
-  const defaultLayers = catalog ? catalog.layers || [] : []
+  const defaultLayers = catalog?.layers || []
   const layers = await catalogService.find({ query: {}, paginate: false })
   for (const defaultLayer of defaultLayers) {
     let createdLayer = _.find(layers, { name: defaultLayer.name })

@@ -103,13 +103,13 @@ export class GeoTiffGridSource extends GridSource {
         this.rgb = this.refImage.getSamplesPerPixel() >= 3
       }
       // generates nodata usable by tiled mesh layer (expects a float value)
-      if (this.rgb && this.nodata && this.nodata.length === 3) {
+      if (this.rgb && this.nodata?.length === 3) {
         this.nodata = encodeRgb(packRgb(this.nodata[0], this.nodata[1], this.nodata[2]))
       }
 
       // detect CRS: ProjectedCSTypeGeoKey (3072) holds the EPSG code for projected CRS
       const geoKeys = this.refImage.getGeoKeys()
-      const projCS = geoKeys && geoKeys.ProjectedCSTypeGeoKey
+      const projCS = geoKeys?.ProjectedCSTypeGeoKey
       this.isWebMercator = WEB_MERCATOR_EPSG_CODES.has(projCS)
 
       const tiffBbox = this.refImage.getBoundingBox()
