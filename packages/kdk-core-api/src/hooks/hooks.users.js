@@ -72,9 +72,9 @@ export function enforcePasswordPolicy (options = {}) {
       // First check the clear password
       const result = validator.validate(clearPassword, { list: true })
       // Then check for the last used passwords using password policy verifier
-      for (let i = 0; i < hashedPasswords.length; i++) {
+      for (const hashedPassword of hashedPasswords) {
         try {
-          await validator.comparePassword({ password: hashedPasswords[i] }, clearPassword)
+          await validator.comparePassword({ password: hashedPassword }, clearPassword)
           // If we have found a similar password stop
           result.push('previous')
           break

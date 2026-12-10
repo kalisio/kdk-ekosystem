@@ -240,19 +240,19 @@ export class OpenDapGridSource extends GridSource {
       const query = dap.makeQuery(this.config.url, variables)
       const data = await dap.fetchData(query, null)
       // lookup corresponding indices
-      for (let i = 0; i < variables.length; ++i) {
-        const varValues = data[variables[i]]
-        const varValue = this.config.dimensionsAsValues[variables[i]]
+      for (const variable of variables) {
+        const varValues = data[variable]
+        const varValue = this.config.dimensionsAsValues[variable]
         let valueIndex = -1
         for (let j = 0; j < varValues.length && valueIndex === -1; ++j) {
           if (varValues[j] === varValue) { valueIndex = j }
         }
         if (valueIndex === -1) {
           // value not found :(
-          throw new Error(`Failed looking up value '${varValue}' for dimension named '${variables[i]}'`)
+          throw new Error(`Failed looking up value '${varValue}' for dimension named '${variable}'`)
         }
 
-        dimensions[variables[i]] = valueIndex
+        dimensions[variable] = valueIndex
       }
     }
 

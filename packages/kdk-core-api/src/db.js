@@ -168,8 +168,7 @@ export class MongoDatabase extends Database {
       this._dbs = {}
       if (this._secondaries) {
         const dbNames = _.keys(this._secondaries)
-        for (let i = 0; i < dbNames.length; i++) {
-          const dbName = dbNames[i]
+        for (const dbName of dbNames) {
           const dbUrl = this._secondaries[dbName]
           this._clients[dbName] = await MongoClient.connect(dbUrl)
           this._dbs[dbName] = await this._clients[dbName].db(this.connectionDb(dbUrl))
@@ -192,8 +191,8 @@ export class MongoDatabase extends Database {
       if (this._secondaries) {
         const dbNames = _.keys(this._secondaries)
         const clients = _.values(this._clients)
-        for (let i = 0; i < clients.length; i++) {
-          await clients[i].close()
+        for (const client of clients) {
+          await client.close()
         }
         this._clients = {}
         this._dbs = {}
@@ -210,8 +209,7 @@ export class MongoDatabase extends Database {
       await this.instance.admin().ping()
       if (this._secondaries) {
         const dbNames = _.keys(this._secondaries)
-        for (let i = 0; i < dbNames.length; i++) {
-          const dbName = dbNames[i]
+        for (const dbName of dbNames) {
           await this._dbs[dbName].admin().ping()
         }
       }

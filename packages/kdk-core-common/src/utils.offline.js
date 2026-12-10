@@ -10,11 +10,11 @@ export async function makeServiceSnapshot (service, options) {
   let items = []
   // We can used a combination of queries to get data
   if (!baseQueries) baseQueries = [baseQuery]
-  for (let i = 0; i < baseQueries.length; i++) {
-    const query = { $skip: 0, ...baseQueries[i] }
+  for (const snapshotQuery of baseQueries) {
+    const query = { $skip: 0, ...snapshotQuery }
     debug(`[KDK] making service snapshot with query ${JSON.stringify(query)}`)
     // Clear offline service first if required
-    if (offlineService && _.get(options, 'clear', true)) await offlineService.remove(null, { query: _.omit(baseQueries[i], ['$limit']) })
+    if (offlineService && _.get(options, 'clear', true)) await offlineService.remove(null, { query: _.omit(snapshotQuery, ['$limit']) })
     let result = await service.find({ query })
     let data = _.get(result, dataPath) || result
     // No pagination or first page

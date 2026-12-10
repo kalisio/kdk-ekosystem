@@ -111,8 +111,8 @@ export function getGridDimensionLength (descriptor, variable, dimension) {
 export function makeGridIndices (descriptor, variable, dimensions) {
   const varDesc = descriptor[variable]
   const indices = []
-  for (let i = 0; i < varDesc.array.dimensions.length; ++i) {
-    const value = dimensions[varDesc.array.dimensions[i]]
+  for (const dimension of varDesc.array.dimensions) {
+    const value = dimensions[dimension]
     if (value === undefined) { return [] }
     indices.push(value)
   }

@@ -179,8 +179,8 @@ export class WeacastGridSource extends GridSource {
       // generate a query with points intersecting required tiles
       const points = []
       const offset = [this.tileSize[1] * 0.5, this.tileSize[0] * 0.5]
-      for (let i = 0; i < requests.length; ++i) {
-        const [x, y] = key2tile(requests[i])
+      for (const key of requests) {
+        const [x, y] = key2tile(key)
         let tilex = this.tileOrigin[1] + (this.tileSize[1] * x)
         const tiley = this.tileOrigin[0] - (this.tileSize[0] * y)
 
@@ -254,8 +254,8 @@ export class WeacastGridSource extends GridSource {
       })
 
       // record pending request
-      for (let i = 0; i < requests.length; ++i) {
-        this.tileCache.set(requests[i], { request })
+      for (const key of requests) {
+        this.tileCache.set(key, { request })
       }
 
       waits.push(request)

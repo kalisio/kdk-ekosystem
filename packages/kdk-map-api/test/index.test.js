@@ -664,8 +664,8 @@ describe('map:services', () => {
   }, 10000)
 
   it('clears the layers', async () => {
-    for (let i = 0; i < defaultLayers.length; ++i) {
-      await catalogService.remove(defaultLayers[i]._id)
+    for (const defaultLayer of defaultLayers) {
+      await catalogService.remove(defaultLayer._id)
     }
     defaultLayers = await catalogService.find()
     expect(defaultLayers.data.length === 0).toBe(true)

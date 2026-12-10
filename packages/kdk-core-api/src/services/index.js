@@ -102,8 +102,7 @@ export async function createDefaultConfigurations (context) {
   const configurationsService = app.getService('configurations', context)
   // Create default configurations if not already done
   const configurations = await configurationsService.find({ paginate: false })
-  for (let i = 0; i < defaultConfigurations.length; i++) {
-    const defaultConfiguration = defaultConfigurations[i]
+  for (const defaultConfiguration of defaultConfigurations) {
     const createdConfiguration = _.find(configurations, { name: defaultConfiguration.name })
     if (!createdConfiguration) {
       app.logger.info('Initializing default configuration (name = ' + defaultConfiguration.name + ')')
@@ -147,8 +146,7 @@ export async function createDefaultTags (context) {
   const tagsService = app.getService('tags', context)
   // Create default tags if not already done
   const tags = await tagsService.find({ paginate: false })
-  for (let i = 0; i < defaultTags.length; i++) {
-    const defaultTag = defaultTags[i]
+  for (const defaultTag of defaultTags) {
     const createdTag = _.find(tags, { name: defaultTag.name })
     if (!createdTag) {
       app.logger.info('Initializing default tag (name = ' + defaultTag.name + ')')

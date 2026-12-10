@@ -167,8 +167,7 @@ export async function createDefaultCatalogLayers (options = {}) {
 
   const defaultLayers = catalog ? catalog.layers || [] : []
   const layers = await catalogService.find({ query: {}, paginate: false })
-  for (let i = 0; i < defaultLayers.length; i++) {
-    const defaultLayer = defaultLayers[i]
+  for (const defaultLayer of defaultLayers) {
     let createdLayer = _.find(layers, { name: defaultLayer.name })
     const isLayerAlreadyCreated = !_.isNil(createdLayer)
     let featuresService
@@ -246,8 +245,8 @@ export async function createCatalogFeaturesServices (options = {}) {
   const app = this
   const catalogService = app.getService('catalog', options.context)
   const layers = await catalogService.find({ query: { service: { $exists: true } }, paginate: false, $select: ['service'] })
-  for (let i = 0; i < layers.length; i++) {
-    await createFeaturesServiceForLayer.call(app, layers[i], options.context)
+  for (const layer of layers) {
+    await createFeaturesServiceForLayer.call(app, layer, options.context)
   }
 }
 
@@ -276,8 +275,7 @@ export async function createDefaultStyles (context) {
   const stylesService = app.getService('styles', context)
   // Create default styles if not already done
   const styles = await stylesService.find({ paginate: false })
-  for (let i = 0; i < defaultStyles.length; i++) {
-    const defaultStyle = defaultStyles[i]
+  for (const defaultStyle of defaultStyles) {
     const createdStyle = _.find(styles, { name: defaultStyle.name })
     if (!createdStyle) {
       app.logger.info('Initializing default style (name = ' + defaultStyle.name + ')')

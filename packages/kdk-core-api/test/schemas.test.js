@@ -36,8 +36,7 @@ describe('core:schemas', () => {
   }, 10000)
 
   it('feed invalid objects', async () => {
-    for (let i = 0; i < invalidObjects.length; i++) {
-      const object = invalidObjects[i]
+    for (const object of invalidObjects) {
       let error
       try {
         await service.create(object)

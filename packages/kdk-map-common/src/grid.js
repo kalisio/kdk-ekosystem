@@ -425,8 +425,7 @@ export class Grid2D extends BaseGrid {
     this.getByIndex = grid2DAccessFunctions[index]
 
     if (converter) {
-      for (let l = 0; l < data.length; ++l) {
-        const line = data[l]
+      for (const line of data) {
         for (let r = 0; r < line.length; ++r) {
           line[r] = converter(line[r])
         }

@@ -192,8 +192,7 @@ export async function createDefaultUsers () {
   const usersService = app.getService('users')
   // Create default users if not already done
   const users = await usersService.find({ paginate: false })
-  for (let i = 0; i < defaultUsers.length; i++) {
-    const defaultUser = defaultUsers[i]
+  for (const defaultUser of defaultUsers) {
     const createdUser = _.find(users, { email: defaultUser.email })
     if (!createdUser) {
       app.logger.info('Initializing default user (email = ' + defaultUser.email + ')')

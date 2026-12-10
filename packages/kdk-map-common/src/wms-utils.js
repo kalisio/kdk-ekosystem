@@ -63,8 +63,8 @@ export async function discover (url, searchParams = {}, headers = {}, caps = nul
   if (layerRoot) {
     const flat = layerRoot.slice()
     // collect all 'Layer' nodes in a flat array
-    for (let i = 0; i < flat.length; ++i) {
-      const children = _.get(flat[i], 'Layer')
+    for (const layer of flat) {
+      const children = _.get(layer, 'Layer')
       if (children) {
         for (const c of children) flat.push(c)
       }

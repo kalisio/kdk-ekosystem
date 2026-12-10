@@ -49,30 +49,25 @@ const populateProjects = async (hook) => {
   let items = getItems(hook)
   const isArray = Array.isArray(items)
   items = (isArray ? items : [items])
-  for (let i = 0; i < items.length; i++) {
-    const project = items[i]
+  for (const project of items) {
     const layers = project.layers || []
-    for (let j = 0; j < layers.length; j++) {
-      let layer = layers[j]
+    for (const layer of layers) {
       // Get only name when listing
       const query = { $select: ['name', 'service', 'probeService'] }
       const service = hook.app.getService('catalog', _.has(layer, 'context') ? layer.context : hook.service.context)
       // As we keep track of ID/name depending on if a layer is a user-defined one or not we need to process both
       Object.assign(query, (layer._id ? { _id: layer._id } : { name: layer.name }))
       const response = await service.find({ query })
-      layer = _.get(response, 'data[0]')
-      Object.assign(layers[j], layer)
+      Object.assign(layer, _.get(response, 'data[0]'))
     }
     const views = project.views || []
-    for (let j = 0; j < views.length; j++) {
-      let view = views[j]
+    for (const view of views) {
       // Get only name when listing
       const query = { $select: ['name'], type: 'Context' }
       Object.assign(query, { _id: view._id })
       const service = hook.app.getService('catalog', _.has(view, 'context') ? view.context : hook.service.context)
       const response = await service.find({ query })
-      view = _.get(response, 'data[0]')
-      Object.assign(views[j], view)
+      Object.assign(view, _.get(response, 'data[0]'))
     }
   }
   replaceItems(hook, isArray ? items : items[0])

@@ -95,8 +95,7 @@ export async function updateProjects (hook) {
   if (!projectsService) return hook
   let removedItems = getItems(hook)
   if (!Array.isArray(removedItems)) removedItems = [removedItems]
-  for (let i = 0; i < removedItems.length; i++) {
-    const removedItem = removedItems[i]
+  for (const removedItem of removedItems) {
     const isLayer = removedItem.type.endsWith('Layer')
     const isView = (removedItem.type === 'Context')
     if (!isLayer && !isView) continue
