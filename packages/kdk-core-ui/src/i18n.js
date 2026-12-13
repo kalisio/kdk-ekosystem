@@ -1,7 +1,7 @@
 import { Lang } from 'quasar'
 import { createI18n } from 'vue-i18n'
 import { is } from '@kalisio/common-core/predicates'
-import { getLocales, setLocales } from '@kalisio/common-core/runtime'
+import { createLocales, getLocales } from '@kalisio/common-core/runtime'
 import { locale, object } from '@kalisio/common-core/utilities'
 import en from './i18n/en.json'
 import fr from './i18n/fr.json'
@@ -45,8 +45,7 @@ async function create (options = {}) {
     quasarLanguages: applicationLanguages = {}
   } = options
   const applicationBundles = bundles.map(normalizeBundle)
-  setLocales({ default: defaultLocale, fallback, bus })
-  const locales = getLocales()
+  const locales = createLocales({ default: defaultLocale, fallback, bus })
   for (const bundle of [{ en, fr }, ...applicationBundles]) {
     register(locales, bundle)
   }
@@ -85,7 +84,6 @@ async function create (options = {}) {
 
 async function registerBundle (composer, bundle) {
   const locales = getLocales()
-  if (!locales) throw new Error('Call i18n.create() before registering a translation bundle')
   const normalized = normalizeBundle(bundle)
   const messages = await Promise.all(Object.entries(normalized).map(async ([code, resource]) =>
     [code, await loadTranslations(code, resource)]

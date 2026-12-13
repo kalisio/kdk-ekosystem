@@ -1,9 +1,17 @@
 import { Lang, Quasar } from 'quasar'
 import { createApp, h } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { EventBus, getLocales } from '@kalisio/common-core/runtime'
-import { locale } from '@kalisio/common-core/utilities'
-import { i18n } from '../src/i18n.js'
+let EventBus
+let getLocales
+let locale
+let i18n
+
+beforeEach(async () => {
+  vi.resetModules()
+  ;({ EventBus, getLocales } = await import('@kalisio/common-core/runtime'))
+  ;({ locale } = await import('@kalisio/common-core/utilities'))
+  ;({ i18n } = await import('../src/i18n.js'))
+})
 
 vi.mock('quasar', () => import('quasar/dist/quasar.client.js'))
 
@@ -12,7 +20,7 @@ describe('i18n', () => {
     vi.restoreAllMocks()
   })
   it('requires initialization before registering a bundle', async () => {
-    await expect(i18n.registerBundle(undefined, {})).rejects.toThrow('Call i18n.create() before registering a translation bundle')
+    await expect(i18n.registerBundle(undefined, {})).rejects.toThrow('Locales have not been created')
   })
   it('uses the detected locale and returns a native Vue I18n plugin', async () => {
     vi.spyOn(locale, 'get').mockReturnValue('fr-ca')
@@ -96,9 +104,11 @@ describe('i18n', () => {
     expect(global.t('CANCEL')).toBe('Cancel now')
     expect(staticMessages.menu.action).toBe('Save')
   })
-  it('resolves regional fallback locales and maps plain English to US English', async () => {
+  it('resolves regional fallback locales', async () => {
     await i18n.create({ locale: 'sw-KE', fallback: 'fr-CA' })
     expect(Lang.props.isoName).toBe('fr')
+  })
+  it('maps plain English to US English', async () => {
     await i18n.create({ locale: 'en-GB', fallback: 'fr' })
     expect(Lang.props.isoName).toBe('en-US')
   })
@@ -111,6 +121,9 @@ describe('i18n', () => {
     expect(regional).toHaveBeenCalledOnce()
     expect(base).not.toHaveBeenCalled()
     expect(fallback).not.toHaveBeenCalled()
+  })
+  it('loads the base language of a regional fallback', async () => {
+    const base = vi.fn(() => import('quasar/lang/de.js'))
     await i18n.create({ locale: 'sw', fallback: 'de-DE', quasarLanguages: { de: base } })
     expect(Lang.props.isoName).toBe('de')
     expect(base).toHaveBeenCalledOnce()
@@ -125,7 +138,7 @@ describe('i18n', () => {
     expect(Lang.props.nativeName).toBe('Custom French')
   })
   it('preserves the installed language when no configured loader matches', async () => {
-    await i18n.create({ locale: 'fr' })
+    Lang.set((await import('quasar/lang/fr.js')).default)
     const set = vi.spyOn(Lang, 'set')
     await i18n.create({ locale: 'sw-KE', fallback: 'de' })
     expect(set).not.toHaveBeenCalled()
@@ -147,19 +160,22 @@ describe('i18n', () => {
     await expect(i18n.create({ bundles: [[]] })).rejects.toThrow('Translation bundle must be a plain object')
     await expect(i18n.create({ bundles: [{ 'en-GB': {}, 'en-gb': {} }] })).rejects.toThrow('Duplicate resource locale: en-GB')
   })
-  it('rejects failed translation and language pack loads without changing the Quasar language', async () => {
-    await i18n.create({ locale: 'fr' })
+  it('rejects failed translation loads without changing the Quasar language', async () => {
+    Lang.set((await import('quasar/lang/fr.js')).default)
     await expect(i18n.create({
       locale: 'en',
       bundles: [{ en: async () => { throw new Error('Translations unavailable') } }]
     })).rejects.toThrow('Translations unavailable')
     expect(Lang.props.isoName).toBe('fr')
+  })
+  it('preserves the installed language when a pack fails to load', async () => {
+    Lang.set((await import('quasar/lang/fr.js')).default)
     const it = vi.fn(async () => { throw new Error('Language pack unavailable') })
     const en = vi.fn(() => import('quasar/lang/en-US.js'))
     await expect(i18n.create({ locale: 'it', quasarLanguages: { it, en } })).rejects.toThrow('Language pack unavailable')
     expect(en).not.toHaveBeenCalled()
     expect(Lang.props.isoName).toBe('fr')
-    expect((await i18n.create({ locale: 'en' })).global.t('CANCEL')).toBe('Cancel')
+    await expect(i18n.create({ locale: 'en' })).rejects.toThrow('Locales already created')
   })
   it('leaves the Composer and Locales unchanged after a dynamic loader fails', async () => {
     const { global } = await i18n.create({ locale: 'en' })

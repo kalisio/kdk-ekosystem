@@ -35,7 +35,7 @@ yarn add @kalisio/kdk-core-ui
 
 ### `i18n.create(options)`
 
-Initializes the shared common-core `Locales` instance and returns a promise for a native Vue I18n plugin in Composition API mode. Use its `global` Composer or Vue I18n's `useI18n()` in components.
+Call `i18n.create()` once at startup, before any other package creates locales. It initializes the shared common-core `Locales` instance and returns a promise for a native Vue I18n plugin in Composition API mode. Use its `global` Composer or Vue I18n's `useI18n()` in components.
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ app.use(await i18n.create({
 }))
 ```
 
-Initialization loads the translation contributions for the initial locale, its variants and the fallback chain. A translation or Quasar pack loading failure rejects `create`. The shared `Locales` instance is initialized before loading, so retry initialization before proceeding with app setup.
+Initialization loads the translation contributions for the initial locale, its variants and the fallback chain. A translation or Quasar pack loading failure rejects `create`. Loading starts after the shared locale manager has been created. If loading fails, stop app setup. Calling `i18n.create()` again in the same runtime rejects with `AssertionError`.
 
 Other packages must wait for `i18n.create()` to resolve before registering locale resources with the shared `Locales` instance. Runtime language switching is intentionally unsupported for now. Initialization selects the Quasar language pack once.
 
