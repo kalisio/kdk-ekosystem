@@ -58,6 +58,7 @@
     "lodash": "catalog:",
     "moment": "catalog:",
     "pmtiles": "catalog:",
+    "sanitize-html": "catalog:",
     "xml2js": "catalog:"
   },
   "engines": {

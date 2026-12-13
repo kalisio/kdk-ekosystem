@@ -6,6 +6,9 @@ import feathers from '@feathersjs/feathers'
 import mongodbFuzzySearch from 'feathers-mongodb-fuzzy-search'
 import { hooks as coreHooks, unmarshallTime } from '@kalisio/kdk-core-api'
 import { iff, getItems, replaceItems } from 'feathers-hooks-common'
+import {
+  SANITIZED_FEATURE_PROPERTIES, sanitizeFeature, sanitizeFeatureProperties, sanitizeFeatureHtml
+} from '@kalisio/kdk-map-common'
 
 const { defaultEventMap } = feathers
 const debug = makeDebug('kdk:map:features:hooks')
@@ -28,6 +31,36 @@ function getBBox (features) {
 
 function getLayers (features) {
   return _.union(features.filter(feature => feature.layer).map(feature => feature.layer))
+}
+
+// Keys of patched data targeting the tooltip or popup settings of features or their HTML content, eg 'properties.tooltip' or 'properties.popup.html'
+const POPUP_PATCH_KEY_REGEXP = new RegExp(`^properties\\.(${SANITIZED_FEATURE_PROPERTIES.join('|')})(\\.html)?$`)
+
+// Sanitize the tooltip and popup settings in the data of a feature, either a whole feature
+// or patched values, eg { 'properties.popup.html': ... } or { $set: { 'properties.tooltip': ... } }
+function sanitizeFeatureData (data) {
+  if (!_.isPlainObject(data)) return data
+  const sanitizedData = {}
+  _.forOwn(sanitizeFeature(data), (value, key) => {
+    if (key === '$set') {
+      sanitizedData.$set = sanitizeFeatureData(value)
+      return
+    }
+    const match = POPUP_PATCH_KEY_REGEXP.exec(key)
+    if (!match) sanitizedData[key] = value
+    else if (match[2]) sanitizedData[key] = sanitizeFeatureHtml(value)
+    else sanitizedData[key] = sanitizeFeatureProperties(value)
+  })
+  return sanitizedData
+}
+
+// Features might come from untrusted sources, eg imported files, so that their tooltip and popup settings,
+// which are rendered as HTML, are sanitized before being stored
+export function sanitizeFeatures (hook) {
+  const items = getItems(hook)
+  const sanitizedItems = _.map(_.castArray(items), item => sanitizeFeatureData(item))
+  replaceItems(hook, _.isArray(items) ? sanitizedItems : _.head(sanitizedItems))
+  return hook
 }
 
 export function simplifyResult (hook) {

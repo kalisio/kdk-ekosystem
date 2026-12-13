@@ -28,6 +28,7 @@ export { wfs }
 export { wmts }
 export { tms }
 export { pmtiles }
+export * from './features.js'
 
 // register factories for known grid sources
 gridSourceFactories[OpenDapGridSource.getKey()] = function (options) { return new OpenDapGridSource(options) }

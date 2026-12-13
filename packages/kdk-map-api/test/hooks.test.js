@@ -134,6 +134,52 @@ describe('map:hooks', () => {
     })
   })
 
+  it('sanitizes tooltips and popups of features', () => {
+    const maliciousHtml = '<img src="x" onerror="alert(1)"><b style="color:red">name</b>'
+    const sanitizedHtml = '<img src="x" /><b style="color:red">name</b>'
+    const template = '<%= alert(1) %>'
+    const feature = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [2.35, 48.85] },
+      properties: { name: '<b>name</b>', tooltip: { html: maliciousHtml, template }, popup: { template, pick: ['name'] } }
+    }
+    const sanitizedFeature = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [2.35, 48.85] },
+      // Templates are kept as KDK ignores the ones given by features
+      properties: { name: '<b>name</b>', tooltip: { html: sanitizedHtml, template }, popup: { template, pick: ['name'] } }
+    }
+    // Single and multiple creation or update
+    let hook = { type: 'before', method: 'create', data: feature }
+    hooks.sanitizeFeatures(hook)
+    expect(hook.data).toEqual(sanitizedFeature)
+    hook = { type: 'before', method: 'create', data: [feature, feature] }
+    hooks.sanitizeFeatures(hook)
+    expect(hook.data).toEqual([sanitizedFeature, sanitizedFeature])
+    // Patched values
+    hook = {
+      type: 'before',
+      method: 'patch',
+      data: {
+        'properties.tooltip': { html: maliciousHtml, template },
+        'properties.popup.html': maliciousHtml,
+        'properties.popup.template': template,
+        'properties.popup.options.maxWidth': 200,
+        'properties.name': '<b>name</b>',
+        $set: { 'properties.tooltip.html': maliciousHtml, properties: { popup: { template } } }
+      }
+    }
+    hooks.sanitizeFeatures(hook)
+    expect(hook.data).toEqual({
+      'properties.tooltip': { html: sanitizedHtml, template },
+      'properties.popup.html': sanitizedHtml,
+      'properties.popup.template': template,
+      'properties.popup.options.maxWidth': 200,
+      'properties.name': '<b>name</b>',
+      $set: { 'properties.tooltip.html': sanitizedHtml, properties: { popup: { template } } }
+    })
+  })
+
   // Cleanup
   afterAll(() => {
   })

@@ -3,7 +3,7 @@ import { getItems, replaceItems } from 'feathers-hooks-common'
 import { hooks as coreHooks } from '@kalisio/kdk-core-api'
 import {
   marshallSpatialQuery, aggregateFeaturesQuery, asGeoJson,
-  simplifyResult, simplifyEvents, skipEvents, fuzzySearch
+  simplifyResult, simplifyEvents, skipEvents, fuzzySearch, sanitizeFeatures
 } from '../../hooks/index.js'
 
 // Allow to control real-time events emission if required
@@ -44,9 +44,9 @@ export default {
     get: [],
     // Usually conversion of _id to ObjectID is performed by an app-evel hook, which is not yet setup when creating the service.
     // As we can create features when initializing layer service/data we add it here as well to ensure it will work fine anyway.
-    create: [coreHooks.processTimes(['time']), coreHooks.convertObjectIDs(['_id']), fullResult, emitEvents],
-    update: [upsert, coreHooks.processTimes(['time']), fullResult, emitEvents],
-    patch: [upsert, coreHooks.processTimes(['time']), fullResult, emitEvents],
+    create: [sanitizeFeatures, coreHooks.processTimes(['time']), coreHooks.convertObjectIDs(['_id']), fullResult, emitEvents],
+    update: [sanitizeFeatures, upsert, coreHooks.processTimes(['time']), fullResult, emitEvents],
+    patch: [sanitizeFeatures, upsert, coreHooks.processTimes(['time']), fullResult, emitEvents],
     remove: [coreHooks.marshallComparisonQuery, marshallSpatialQuery, fullResult, emitEvents],
     formatGeoJSON: []
   },
