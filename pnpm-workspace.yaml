@@ -76,6 +76,7 @@ catalog:
   '@kalisio/kdk-map-api': 0.2.0
   '@kalisio/kdk-map-common': 0.2.0
   '@kalisio/krawler': 2.8.2
+  '@kalisio/quasar-core': 0.1.0,
   '@kalisio/vitepress-theme': 2.2.1
   '@logtape/logtape': 0.7.0
   '@mapbox/mbtiles': 0.12.1
@@ -274,6 +275,7 @@ catalog:
   zod: 4.4.3
 disallowWorkspaceCycles: true
 overrides:
+  '@kalisio/quasar-core': 'link:../quasar-ekosystem/packages/quasar-core'
   '@xmldom/xmldom@<0.8.4': '>=0.8.15 <0.9'
   brace-expansion@1.1.14: 1.1.18
   engine.io@6.6.6: 6.6.7
