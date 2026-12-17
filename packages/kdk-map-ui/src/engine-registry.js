@@ -1,5 +1,5 @@
 import { assert, is } from '@kalisio/common-core/predicates'
-import { Registry } from '@kalisio/common-core/structures'
+import { Registry } from '@kalisio/common-core/primitives'
 
 class EngineRegistry extends Registry {
   constructor () {

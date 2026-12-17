@@ -1,5 +1,5 @@
 import { assert, is } from '@kalisio/common-core/predicates'
-import { Registry } from '@kalisio/common-core/structures'
+import { Registry } from '@kalisio/common-core/primitives'
 import { getLogger } from '@kalisio/common-core/runtime'
 import { Store } from '@kalisio/kdk-core-ui'
 import { Layer } from './layer.js'

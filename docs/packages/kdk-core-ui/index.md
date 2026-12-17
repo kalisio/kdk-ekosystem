@@ -42,7 +42,6 @@ Call `i18n.create()` once at startup, before any other package creates locales. 
 | `locale` | `locale.get()` from common-core | Initial locale. Locale tags are canonicalized, so `fr-ca` becomes `fr-CA`. |
 | `fallback` | `'en'` | Fallback locale used by common-core and Vue I18n. |
 | `bundles` | `[]` | Application bundles in ascending precedence order. A bundle maps locale tags to message objects or functions that return them. |
-| `bus` | `undefined` | Optional common-core `EventBus` passed to `Locales`. |
 | `quasarLanguages` | `{}` | Application Quasar language loaders keyed by canonical locale tags. Loaders extend or override the built-in entries. |
 
 KDK includes English and French core messages as a static bundle. Application bundles can supply message objects or asynchronous loaders. For the same locale and key, application messages override KDK messages, and later application bundles override earlier ones. Nested message objects merge by key. Vue I18n resolves missing messages using the locale-specific dictionaries and fallback chain.

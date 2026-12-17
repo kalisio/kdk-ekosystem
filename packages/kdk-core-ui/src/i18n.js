@@ -41,11 +41,10 @@ async function create (options = {}) {
     locale: defaultLocale = locale.get(),
     fallback = 'en',
     bundles = [],
-    bus,
     quasarLanguages: applicationLanguages = {}
   } = options
   const applicationBundles = bundles.map(normalizeBundle)
-  const locales = createLocales({ default: defaultLocale, fallback, bus })
+  const locales = createLocales({ default: defaultLocale, fallback })
   for (const bundle of [{ en, fr }, ...applicationBundles]) {
     register(locales, bundle)
   }

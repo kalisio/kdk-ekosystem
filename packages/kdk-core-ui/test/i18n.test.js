@@ -1,14 +1,14 @@
 import { Lang, Quasar } from 'quasar'
 import { createApp, h } from 'vue'
 import { useI18n } from 'vue-i18n'
-let EventBus
+let createEventBus
 let getLocales
 let locale
 let i18n
 
 beforeEach(async () => {
   vi.resetModules()
-  ;({ EventBus, getLocales } = await import('@kalisio/common-core/runtime'))
+  ;({ createEventBus, getLocales } = await import('@kalisio/common-core/runtime'))
   ;({ locale } = await import('@kalisio/common-core/utilities'))
   ;({ i18n } = await import('../src/i18n.js'))
 })
@@ -68,12 +68,11 @@ describe('i18n', () => {
     app.unmount()
     expect(warn).not.toHaveBeenCalled()
   })
-  it('normalizes explicit locales, forwards the event bus and loads the default US English pack', async () => {
+  it('normalizes explicit locales, notifies the global event bus and loads the default US English pack', async () => {
     const detect = vi.spyOn(locale, 'get')
-    const bus = new EventBus()
     const changed = vi.fn()
-    bus.on('locale:changed', changed)
-    const instance = await i18n.create({ locale: 'en-us', fallback: 'fr-ca', bus })
+    createEventBus().on('locale:changed', changed)
+    const instance = await i18n.create({ locale: 'en-us', fallback: 'fr-ca' })
     expect(detect).not.toHaveBeenCalled()
     expect(instance.global.locale.value).toBe('en-US')
     expect(instance.global.fallbackLocale.value).toBe('fr-CA')

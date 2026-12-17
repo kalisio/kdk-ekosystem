@@ -1,4 +1,4 @@
-import { Registry } from '@kalisio/common-core/structures'
+import { Registry } from '@kalisio/common-core/primitives'
 import { Engines } from '../src/engine-registry.js'
 
 describe('kdk-map-ui:engine-registry', () => {

@@ -1,10 +1,10 @@
-import { Registry } from '@kalisio/common-core/structures'
-import { getGlobalEventBus } from '@kalisio/common-core/runtime'
+import { Registry } from '@kalisio/common-core/primitives'
+import { getEventBus } from '@kalisio/common-core/runtime'
 import { Command, commands } from '../../src/index.js'
 
 vi.mock('@kalisio/common-core/runtime', async (importOriginal) => ({
   ...await importOriginal(),
-  getGlobalEventBus: vi.fn()
+  getEventBus: vi.fn()
 }))
 
 describe('commands', () => {
@@ -13,7 +13,7 @@ describe('commands', () => {
   beforeEach(() => {
     commands.clear()
     bus = { emit: vi.fn() }
-    vi.mocked(getGlobalEventBus).mockReturnValue(bus)
+    vi.mocked(getEventBus).mockReturnValue(bus)
   })
 
   afterEach(() => {
@@ -148,13 +148,13 @@ describe('commands', () => {
       }))
       await expect(commands.execute('layer.load')).rejects.toBe(error)
     })
-    it('executes without a global event bus', async () => {
-      vi.mocked(getGlobalEventBus).mockReturnValue(null)
-      commands.register('map.zoom-in', new Command({
-        execute: () => 'zoomed'
-      }))
-      await expect(commands.execute('map.zoom-in')).resolves.toBe('zoomed')
-      expect(bus.emit).not.toHaveBeenCalled()
+    it('does not execute when the event bus has not been created', async () => {
+      const error = new Error('Event bus has not been created')
+      vi.mocked(getEventBus).mockImplementation(() => { throw error })
+      const execute = vi.fn()
+      commands.register('map.zoom-in', new Command({ execute }))
+      await expect(commands.execute('map.zoom-in')).rejects.toBe(error)
+      expect(execute).not.toHaveBeenCalled()
     })
   })
 
