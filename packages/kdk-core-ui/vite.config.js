@@ -15,7 +15,7 @@ export default mergeConfig(baseConfig, defineConfig({
     lib: {
       entry: {
         index: path.resolve(__dirname, 'src/index.js'),
-        i18n: path.resolve(__dirname, 'src/i18n.js')
+        setup: path.resolve(__dirname, 'src/setup.js')
       }
     },
     rolldownOptions: {

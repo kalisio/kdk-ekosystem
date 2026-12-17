@@ -11,6 +11,8 @@ _Kalisio Development Kit Map UI Package_
 
 _TODO_
 
+A map application is initialized with the [setup](./setup.md) of kdk-map-ui, which also sets up kdk-core-ui.
+
 ## Installation
 
 Install with your preferred package manager:

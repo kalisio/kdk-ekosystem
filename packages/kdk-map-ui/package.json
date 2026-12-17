@@ -9,6 +9,11 @@
       "development": "./src/index.js",
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
+    },
+    "./setup": {
+      "development": "./src/setup.js",
+      "import": "./dist/setup.mjs",
+      "require": "./dist/setup.cjs"
     }
   },
   "files": [
@@ -62,6 +67,7 @@
   "devDependencies": {},
   "peerDependencies": {
     "@kalisio/common-core": "catalog:",
+    "@kalisio/common-geospatial": "catalog:",
     "@kalisio/common-graphics": "catalog:",
     "@kalisio/kdk-core-ui": "workspace:^",
     "vue": "catalog:"
@@ -75,6 +81,10 @@
       ".": {
         "import": "./dist/index.mjs",
         "require": "./dist/index.cjs"
+      },
+      "./setup": {
+        "import": "./dist/setup.mjs",
+        "require": "./dist/setup.cjs"
       }
     }
   }

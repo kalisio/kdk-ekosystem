@@ -9,10 +9,10 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
     },
-    "./i18n": {
-      "development": "./src/i18n.js",
-      "import": "./dist/i18n.mjs",
-      "require": "./dist/i18n.cjs"
+    "./setup": {
+      "development": "./src/setup.js",
+      "import": "./dist/setup.mjs",
+      "require": "./dist/setup.cjs"
     }
   },
   "files": [
@@ -66,8 +66,10 @@
   "dependencies": {
     "@kalisio/common-core": "catalog:",
     "@kalisio/common-graphics": "catalog:",
+    "@kalisio/common-time": "catalog:",
     "@kalisio/feathers-automerge": "catalog:",
     "@kalisio/feathers-s3": "catalog:",
+    "@kalisio/quasar-core": "catalog:",
     "happy-dom": "catalog:",
     "idb-keyval": "catalog:",
     "lodash-es": "catalog:"
@@ -93,9 +95,9 @@
         "import": "./dist/index.mjs",
         "require": "./dist/index.cjs"
       },
-      "./i18n": {
-        "import": "./dist/i18n.mjs",
-        "require": "./dist/i18n.cjs"
+      "./setup": {
+        "import": "./dist/setup.mjs",
+        "require": "./dist/setup.cjs"
       }
     }
   }
