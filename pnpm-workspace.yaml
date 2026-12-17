@@ -55,11 +55,11 @@ catalog:
   '@feathersjs/schema': 5.0.50
   '@feathersjs/socketio': 5.0.50
   '@feathersjs/socketio-client': 5.0.50
-  '@kalisio/common-authorization': 2.0.0
-  '@kalisio/common-core': 2.0.0
-  '@kalisio/common-geospatial': 2.0.0
-  '@kalisio/common-graphics': 2.0.0
-  '@kalisio/common-time': 2.0.0
+  '@kalisio/common-authorization': 1.2.0
+  '@kalisio/common-core': 1.2.0
+  '@kalisio/common-geospatial': 1.2.0
+  '@kalisio/common-graphics': 1.2.0
+  '@kalisio/common-time': 1.2.0
   '@kalisio/feathers-automerge': 0.4.0
   '@kalisio/feathers-automerge-server': 0.4.0
   '@kalisio/feathers-distributed': 3.1.0
