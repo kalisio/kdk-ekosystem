@@ -77,7 +77,7 @@ describe('i18n', () => {
     expect(instance.global.locale.value).toBe('en-US')
     expect(instance.global.fallbackLocale.value).toBe('fr-CA')
     expect(Lang.props.isoName).toBe('en-US')
-    getLocales().setCurrent('fr')
+    await getLocales().setCurrent('fr')
     expect(changed).toHaveBeenCalledWith(expect.objectContaining({ data: { locale: 'fr', previous: 'en-US' } }))
   })
   it('merges application bundles in order while preserving separate locale messages', async () => {
